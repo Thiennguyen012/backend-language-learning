@@ -12,6 +12,7 @@ class SpeakingAssessmentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        // Một response shape dùng chung cho lúc queued, processing, completed và failed.
         return [
             'id' => $this->uuid,
             'status' => $this->status,

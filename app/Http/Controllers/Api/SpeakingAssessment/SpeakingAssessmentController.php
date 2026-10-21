@@ -18,6 +18,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpeakingAssessmentController extends Controller
 {
+    /**
+     * Nhận audio từ Android, lưu request ở trạng thái queued và trả HTTP 202.
+     * Việc gọi model AI được giao cho ScoreSpeakingAssessment để request không bị treo lâu.
+     */
     public function store(StoreSpeakingAssessmentRequest $request): JsonResponse
     {
         $provider = config('services.speaking_assessment.provider');
@@ -32,6 +36,7 @@ class SpeakingAssessmentController extends Controller
             ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
+        // Khi có sentence_id, luôn tin nội dung trong database thay vì text do client gửi lên.
         $sentenceId = $request->validated('sentence_id');
         $sentence = $sentenceId
             ? PronunciationSentence::query()->where('is_active', true)->findOrFail($sentenceId)
@@ -49,6 +54,7 @@ class SpeakingAssessmentController extends Controller
             $audioHash,
         ]));
 
+        // Cùng idempotency_key và cùng nội dung sẽ trả lại bản ghi cũ, không tạo job trùng.
         $existing = SpeakingAssessment::query()
             ->where('user_id', $request->user()->id)
             ->where('idempotency_key', $idempotencyKey)
@@ -107,6 +113,7 @@ class SpeakingAssessmentController extends Controller
             throw $exception;
         }
 
+        // Chỉ dispatch sau khi transaction đã commit để worker luôn đọc được assessment.
         ScoreSpeakingAssessment::dispatch($assessment->id)->afterCommit();
 
         return response()->json([
@@ -134,6 +141,7 @@ class SpeakingAssessmentController extends Controller
 
     public function show(string $uuid): JsonResponse
     {
+        // Android polling endpoint này cho đến khi status là completed hoặc failed.
         $assessment = SpeakingAssessment::query()
             ->where('uuid', $uuid)
             ->where('user_id', request()->user()->id)

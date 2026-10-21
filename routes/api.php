@@ -44,6 +44,7 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/my-attempts', [UserTestAttemptController::class, 'myAttempts'])->middleware('permission:attempt.history');
+        // Pronunciation flow: lấy câu -> upload audio -> polling kết quả.
         Route::get('/pronunciation-sentences/random', [PronunciationSentenceController::class, 'random'])
             ->middleware(['permission:attempt.do', 'throttle:30,1']);
         Route::prefix('speaking-assessments')->middleware('permission:attempt.do')->group(function () {

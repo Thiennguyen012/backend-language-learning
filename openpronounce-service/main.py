@@ -15,6 +15,7 @@ _whisper_model = None
 
 
 def whisper_model() -> WhisperModel:
+    """Nạp Whisper một lần rồi tái sử dụng để các request sau xử lý nhanh hơn."""
     global _whisper_model
     if _whisper_model is None:
         _whisper_model = WhisperModel(
@@ -125,6 +126,7 @@ def pronunciation(
     expected_text: str = Form(...),
     lang: str = Form("en"),
 ) -> dict:
+    """Chấm một câu ngắn bằng cách so audio với expected_text."""
     if lang not in {"en", "fr", "es", "de", "it", "pt", "nl"}:
         raise HTTPException(status_code=422, detail="Unsupported OpenPronounce language.")
     if not expected_text.strip():
@@ -136,6 +138,7 @@ def pronunciation(
             temporary.write(file.file.read())
             audio_path = temporary.name
 
+        # OpenPronounce cần đường dẫn file, nên UploadFile được chuyển thành file tạm.
         audio = load_audio(audio_path)
         result = compare_audio_with_text(audio, expected_text.strip(), lang=lang)
         return result

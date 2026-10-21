@@ -11,6 +11,10 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Throwable;
 
+/**
+ * Xử lý chấm phát âm ở background để request upload không phải chờ model AI.
+ * Luồng trạng thái: queued -> processing -> completed; lỗi cuối cùng chuyển thành failed.
+ */
 class ScoreSpeakingAssessment implements ShouldQueue
 {
     use Dispatchable;
@@ -43,11 +47,13 @@ class ScoreSpeakingAssessment implements ShouldQueue
             return;
         }
 
+        // Android sẽ thấy trạng thái processing trong lần polling tiếp theo.
         $assessment->update([
             'status' => SpeakingAssessment::STATUS_PROCESSING,
             'error_code' => null,
         ]);
 
+        // PronunciationScorer được container Laravel bind tới OpenPronounce hoặc SpeechAce.
         $payload = $client->score($assessment);
         $textScore = $payload['text_score'];
 
@@ -69,6 +75,7 @@ class ScoreSpeakingAssessment implements ShouldQueue
 
     public function failed(?Throwable $exception): void
     {
+        // failed() chỉ chạy sau khi queue đã dùng hết số lần thử được cấu hình.
         SpeakingAssessment::query()
             ->whereKey($this->assessmentId)
             ->whereNotIn('status', [SpeakingAssessment::STATUS_COMPLETED])

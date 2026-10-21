@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
+/** Cầu nối giữa Laravel queue và container OpenPronounce chạy nội bộ. */
 class OpenPronounceClient implements PronunciationScorer
 {
     /** @return array<string, mixed> */
     public function score(SpeakingAssessment $assessment): array
     {
+        // Audio được controller lưu trước đó; queue chỉ đọc lại để gửi sang AI service.
         $disk = Storage::disk(config('services.speaking_assessment.storage_disk'));
         $stream = $disk->readStream($assessment->audio_path);
 
@@ -32,6 +34,7 @@ class OpenPronounceClient implements PronunciationScorer
             : (str_starts_with($assessment->dialect, 'es-') ? 'es' : 'en');
 
         try {
+            // Endpoint này chỉ chấm phát âm một câu, không dùng luồng đánh giá speaking level.
             $response = Http::connectTimeout(10)
                 ->timeout((int) config('services.openpronounce.timeout', 600))
                 ->attach('file', $audio, basename($assessment->audio_path))
@@ -53,6 +56,7 @@ class OpenPronounceClient implements PronunciationScorer
             throw new RuntimeException('OpenPronounce returned an invalid assessment response.');
         }
 
+        // Chuẩn hóa response để Resource và Android không phụ thuộc trực tiếp format OpenPronounce.
         return [
             'status' => 'success',
             'provider' => 'openpronounce',

@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 
 class PronunciationSentenceController extends Controller
 {
+    /** Trả một câu đang hoạt động theo dialect/level và cố tránh lặp câu hiện tại. */
     public function random(RandomPronunciationSentenceRequest $request): JsonResponse
     {
         $levels = $request->validated('levels', ['A2', 'B1']);
@@ -39,6 +40,7 @@ class PronunciationSentenceController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
+        // Chỉ dùng để theo dõi mức sử dụng, không tác động tới điểm của người học.
         $sentence->increment('usage_count');
 
         return response()->json([
