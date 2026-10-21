@@ -15,6 +15,7 @@ class SpeakingAssessmentResource extends JsonResource
         return [
             'id' => $this->uuid,
             'status' => $this->status,
+            'sentence_id' => $this->pronunciation_sentence_id,
             'reference_text' => $this->reference_text,
             'dialect' => $this->dialect,
             'transcript' => $this->transcript,

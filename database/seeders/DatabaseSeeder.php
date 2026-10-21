@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             FlashcardCollectionSeeder::class,
             QuestionTypeSeeder::class,
             QuestionSeeder::class,
+            PronunciationSentenceSeeder::class,
         ]);
     }
 }

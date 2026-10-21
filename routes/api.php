@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Permission\PermissionController;
 use App\Http\Controllers\Api\Question\QuestionController;
 use App\Http\Controllers\Api\QuestionType\QuestionTypeController;
 use App\Http\Controllers\Api\Role\RoleController;
+use App\Http\Controllers\Api\SpeakingAssessment\PronunciationSentenceController;
 use App\Http\Controllers\Api\SpeakingAssessment\SpeakingAssessmentController;
 use App\Http\Controllers\Api\SpeakingAssessment\SpeakingLevelAssessmentController;
 use App\Http\Controllers\Api\TestType\TestTypeController;
@@ -43,18 +44,22 @@ Route::prefix('admin')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/my-attempts', [UserTestAttemptController::class, 'myAttempts'])->middleware('permission:attempt.history');
-        Route::prefix('speaking-assessments')->middleware(['permission:attempt.do', 'throttle:5,1'])->group(function () {
-            Route::post('/', [SpeakingAssessmentController::class, 'store']);
-            Route::get('/{uuid}/audio', [SpeakingAssessmentController::class, 'audio'])->name('speaking-assessments.audio');
-            Route::get('/{uuid}', [SpeakingAssessmentController::class, 'show']);
-            Route::delete('/{uuid}', [SpeakingAssessmentController::class, 'destroy']);
+        Route::get('/pronunciation-sentences/random', [PronunciationSentenceController::class, 'random'])
+            ->middleware(['permission:attempt.do', 'throttle:30,1']);
+        Route::prefix('speaking-assessments')->middleware('permission:attempt.do')->group(function () {
+            Route::post('/', [SpeakingAssessmentController::class, 'store'])->middleware('throttle:5,1');
+            Route::get('/{uuid}/audio', [SpeakingAssessmentController::class, 'audio'])
+                ->middleware('throttle:30,1')
+                ->name('speaking-assessments.audio');
+            Route::get('/{uuid}', [SpeakingAssessmentController::class, 'show'])->middleware('throttle:60,1');
+            Route::delete('/{uuid}', [SpeakingAssessmentController::class, 'destroy'])->middleware('throttle:10,1');
         });
-        Route::prefix('speaking-level-assessments')->middleware(['permission:attempt.do', 'throttle:10,1'])->group(function () {
-            Route::get('/topics', [SpeakingLevelAssessmentController::class, 'topics']);
-            Route::post('/', [SpeakingLevelAssessmentController::class, 'store']);
-            Route::post('/{uuid}/answer', [SpeakingLevelAssessmentController::class, 'submitAnswer']);
-            Route::get('/{uuid}', [SpeakingLevelAssessmentController::class, 'show']);
-            Route::delete('/{uuid}', [SpeakingLevelAssessmentController::class, 'destroy']);
+        Route::prefix('speaking-level-assessments')->middleware('permission:attempt.do')->group(function () {
+            Route::get('/topics', [SpeakingLevelAssessmentController::class, 'topics'])->middleware('throttle:30,1');
+            Route::post('/', [SpeakingLevelAssessmentController::class, 'store'])->middleware('throttle:10,1');
+            Route::post('/{uuid}/answer', [SpeakingLevelAssessmentController::class, 'submitAnswer'])->middleware('throttle:10,1');
+            Route::get('/{uuid}', [SpeakingLevelAssessmentController::class, 'show'])->middleware('throttle:60,1');
+            Route::delete('/{uuid}', [SpeakingLevelAssessmentController::class, 'destroy'])->middleware('throttle:10,1');
         });
         Route::get('/word-types', [WordTypeController::class, 'index']);
         Route::get('/question-types', [QuestionTypeController::class, 'index']);

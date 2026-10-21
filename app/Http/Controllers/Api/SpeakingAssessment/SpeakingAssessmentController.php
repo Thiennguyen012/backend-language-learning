@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\SpeakingAssessment\StoreSpeakingAssessmentRequest;
 use App\Http\Resources\SpeakingAssessmentResource;
 use App\Jobs\ScoreSpeakingAssessment;
+use App\Models\SpeakingAssessment\PronunciationSentence;
 use App\Models\SpeakingAssessment\SpeakingAssessment;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -31,12 +32,20 @@ class SpeakingAssessmentController extends Controller
             ], Response::HTTP_SERVICE_UNAVAILABLE);
         }
 
+        $sentenceId = $request->validated('sentence_id');
+        $sentence = $sentenceId
+            ? PronunciationSentence::query()->where('is_active', true)->findOrFail($sentenceId)
+            : null;
+        $referenceText = $sentence?->text ?? trim((string) $request->validated('reference_text'));
+        $dialect = $sentence?->dialect ?? $request->validated('dialect');
+
         $audio = $request->file('audio');
         $idempotencyKey = $request->validated('idempotency_key');
         $audioHash = hash_file('sha256', $audio->getRealPath());
         $requestHash = hash('sha256', implode('|', [
-            trim($request->validated('reference_text')),
-            $request->validated('dialect'),
+            $sentence?->id ?? 'custom',
+            $referenceText,
+            $dialect,
             $audioHash,
         ]));
 
@@ -66,14 +75,15 @@ class SpeakingAssessmentController extends Controller
         }
 
         try {
-            $assessment = DB::transaction(function () use ($request, $uuid, $path, $idempotencyKey, $requestHash) {
+            $assessment = DB::transaction(function () use ($request, $uuid, $path, $idempotencyKey, $requestHash, $sentence, $referenceText, $dialect) {
                 return SpeakingAssessment::query()->create([
                     'uuid' => $uuid,
                     'user_id' => $request->user()->id,
+                    'pronunciation_sentence_id' => $sentence?->id,
                     'idempotency_key' => $idempotencyKey,
                     'request_hash' => $requestHash,
-                    'reference_text' => trim($request->validated('reference_text')),
-                    'dialect' => $request->validated('dialect'),
+                    'reference_text' => $referenceText,
+                    'dialect' => $dialect,
                     'status' => SpeakingAssessment::STATUS_QUEUED,
                     'audio_path' => $path,
                 ]);

@@ -9,13 +9,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class SpeakingAssessment extends Model
 {
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_PROCESSING = 'processing';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_FAILED = 'failed';
 
     protected $fillable = [
         'uuid',
         'user_id',
+        'pronunciation_sentence_id',
         'idempotency_key',
         'request_hash',
         'reference_text',
@@ -34,6 +38,11 @@ class SpeakingAssessment extends Model
             'result' => 'array',
             'processed_at' => 'datetime',
         ];
+    }
+
+    public function sentence(): BelongsTo
+    {
+        return $this->belongsTo(PronunciationSentence::class, 'pronunciation_sentence_id');
     }
 
     public function user(): BelongsTo
