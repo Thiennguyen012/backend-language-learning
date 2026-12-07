@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
+COPY main.py pronunciation_feedback.py ./
 ENV OPENPRONOUNCE_DEVICE=cpu
 ENV HF_HOME=/models
 EXPOSE 8000

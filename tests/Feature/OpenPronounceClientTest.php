@@ -26,7 +26,18 @@ class OpenPronounceClientTest extends TestCase
             'http://127.0.0.1:8001/pronunciation' => Http::response([
                 'score' => 87.5,
                 'transcribe' => 'Hello there',
-                'differences' => ['errors' => []],
+                'differences' => [
+                    'errors' => [[
+                        'word' => 'hello',
+                        'expected_ipa' => '/həˈloʊ/',
+                        'heard_ipa' => '/hɛloʊ/',
+                        'guidance' => 'Stress the second syllable.',
+                        'sound_tips' => ['For /ə/, relax the mouth and keep the sound short.'],
+                    ]],
+                ],
+                'learning_suggestions' => [
+                    'Repeat the difficult word three times, then read the full sentence.',
+                ],
             ]),
         ]);
 
@@ -42,6 +53,12 @@ class OpenPronounceClientTest extends TestCase
         $this->assertSame('success', $result['status']);
         $this->assertSame('Hello there', $result['text_score']['text']);
         $this->assertSame(87.5, $result['text_score']['score']);
+        $this->assertSame('/həˈloʊ/', $result['text_score']['differences']['errors'][0]['expected_ipa']);
+        $this->assertNotEmpty($result['text_score']['differences']['errors'][0]['sound_tips']);
+        $this->assertSame(
+            ['Repeat the difficult word three times, then read the full sentence.'],
+            $result['text_score']['learning_suggestions']
+        );
         $this->assertSame('openpronounce', $result['provider']);
         Http::assertSent(fn ($request) => $request->url() === 'http://127.0.0.1:8001/pronunciation'
             && str_contains($request->body(), 'name="expected_text"')

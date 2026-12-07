@@ -65,6 +65,7 @@ class OpenPronounceClient implements PronunciationScorer
                 'text' => $payload['transcribe'] ?? null,
                 'score' => (float) $payload['score'],
                 'differences' => $payload['differences'] ?? [],
+                'learning_suggestions' => $payload['learning_suggestions'] ?? [],
                 'acoustic_distance' => $payload['acoustic_distance'] ?? null,
                 'prosody' => $payload['prosody'] ?? null,
                 'raw' => $payload,

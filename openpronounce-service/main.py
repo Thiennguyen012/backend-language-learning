@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from faster_whisper import WhisperModel
 from openpronounce import load_audio, compare_audio_with_text
+from pronunciation_feedback import enrich_pronunciation_result
 
 app = FastAPI(title="OpenPronounce service")
 _whisper_model = None
@@ -26,7 +27,7 @@ def whisper_model() -> WhisperModel:
         )
     return _whisper_model
 
-
+# All LLM interactions use the transcript, not the original audio file.
 def transcribe_audio(audio_path: str) -> tuple[str, float, float, float]:
     segments, info = whisper_model().transcribe(
         audio_path,
@@ -53,7 +54,7 @@ def transcribe_audio(audio_path: str) -> tuple[str, float, float, float]:
         pronunciation_score = 0.0
     return transcript, duration, speech_seconds, round(max(0.0, min(100.0, pronunciation_score)), 1)
 
-
+# Gọi LLM với prompt để lấy response theo cấu trúc mong muốn.
 def llm_assessment(question: str, topic: str, transcript: str) -> dict:
     prompt = f"""You are an English speaking examiner. Evaluate the answer using CEFR principles.
 Question topic: {topic}
@@ -141,7 +142,7 @@ def pronunciation(
         # OpenPronounce cần đường dẫn file, nên UploadFile được chuyển thành file tạm.
         audio = load_audio(audio_path)
         result = compare_audio_with_text(audio, expected_text.strip(), lang=lang)
-        return result
+        return enrich_pronunciation_result(result, lang, expected_text=expected_text.strip())
     except Exception as exception:
         raise HTTPException(status_code=500, detail="Pronunciation scoring failed.") from exception
     finally:
@@ -186,6 +187,7 @@ def speaking_level(
             "coherence": language["coherence_score"],
             "topic_relevance": language["topic_relevance_score"],
         }
+        # Weighted score across the six speaking assessment criteria.
         overall = round(
             scores["pronunciation"] * 0.20
             + scores["fluency"] * 0.20
