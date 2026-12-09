@@ -5,31 +5,21 @@ namespace App\Services\SpeakingAssessment;
 use App\Models\SpeakingAssessment\SpeakingLevelAssessment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class OpenSpeakingLevelEvaluatorClient implements SpeakingLevelEvaluator
 {
+    public function __construct(private AudioEncryptionService $audioStorage) {}
+
     public function evaluate(SpeakingLevelAssessment $assessment): array
     {
-        $disk = Storage::disk(config('services.speaking_assessment.storage_disk'));
-        $stream = $disk->readStream($assessment->audio_path);
-
-        if (! is_resource($stream)) {
-            throw new RuntimeException('The speaking answer audio file is unavailable.');
-        }
-
-        $audio = stream_get_contents($stream);
-        fclose($stream);
-
-        if (! is_string($audio) || $audio === '') {
-            throw new RuntimeException('The speaking answer audio file is empty.');
-        }
+        // Giải mã trong bộ nhớ; bản rõ không được ghi lại xuống disk.
+        $audio = $this->audioStorage->read($assessment->audio_path);
 
         try {
             $response = Http::connectTimeout(10)
                 ->timeout((int) config('services.openpronounce.timeout', 600))
-                ->attach('file', $audio, basename($assessment->audio_path))
+                ->attach('file', $audio, $this->audioStorage->originalName($assessment->audio_path))
                 ->post(rtrim((string) config('services.openpronounce.url'), '/').'/speaking-level', [
                     'question' => $assessment->question,
                     'topic' => $assessment->topic,

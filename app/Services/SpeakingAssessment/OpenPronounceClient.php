@@ -5,29 +5,18 @@ namespace App\Services\SpeakingAssessment;
 use App\Models\SpeakingAssessment\SpeakingAssessment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /** Cầu nối giữa Laravel queue và container OpenPronounce chạy nội bộ. */
 class OpenPronounceClient implements PronunciationScorer
 {
+    public function __construct(private AudioEncryptionService $audioStorage) {}
+
     /** @return array<string, mixed> */
     public function score(SpeakingAssessment $assessment): array
     {
-        // Audio được controller lưu trước đó; queue chỉ đọc lại để gửi sang AI service.
-        $disk = Storage::disk(config('services.speaking_assessment.storage_disk'));
-        $stream = $disk->readStream($assessment->audio_path);
-
-        if (! is_resource($stream)) {
-            throw new RuntimeException('The speaking assessment audio file is unavailable.');
-        }
-
-        $audio = stream_get_contents($stream);
-        fclose($stream);
-
-        if (! is_string($audio) || $audio === '') {
-            throw new RuntimeException('The speaking assessment audio file is empty.');
-        }
+        // Audio được lưu dạng mã hóa; chỉ giải mã trong bộ nhớ ngay trước khi gửi sang AI service.
+        $audio = $this->audioStorage->read($assessment->audio_path);
 
         $baseUrl = rtrim((string) config('services.openpronounce.url'), '/');
         $lang = str_starts_with($assessment->dialect, 'fr-') ? 'fr'
@@ -37,7 +26,7 @@ class OpenPronounceClient implements PronunciationScorer
             // Endpoint này chỉ chấm phát âm một câu, không dùng luồng đánh giá speaking level.
             $response = Http::connectTimeout(10)
                 ->timeout((int) config('services.openpronounce.timeout', 600))
-                ->attach('file', $audio, basename($assessment->audio_path))
+                ->attach('file', $audio, $this->audioStorage->originalName($assessment->audio_path))
                 ->post($baseUrl.'/pronunciation', [
                     'expected_text' => $assessment->reference_text,
                     'lang' => $lang,

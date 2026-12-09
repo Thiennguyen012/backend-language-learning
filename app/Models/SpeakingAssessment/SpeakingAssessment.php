@@ -26,6 +26,8 @@ class SpeakingAssessment extends Model
         'dialect',
         'status',
         'audio_path',
+        'audio_expires_at',
+        'audio_deleted_at',
         'transcript',
         'result',
         'error_code',
@@ -37,6 +39,8 @@ class SpeakingAssessment extends Model
         return [
             'result' => 'array',
             'processed_at' => 'datetime',
+            'audio_expires_at' => 'datetime',
+            'audio_deleted_at' => 'datetime',
         ];
     }
 

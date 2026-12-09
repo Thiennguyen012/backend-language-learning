@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1010" viewBox="0 0 1400 1010">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A1A1A"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#555"/></marker>
+</defs><rect width="1400" height="1010" fill="#fff"/>
+<circle cx="230" cy="58" r="18" fill="#fff" stroke="#1A1A1A" stroke-width="3"/>
+  <path d="M198 112 a32 30 0 0 1 64 0 z" fill="#fff" stroke="#1A1A1A" stroke-width="3"/>
+  <rect x="252" y="78" width="20" height="34" rx="4" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/><line x1="258" y1="106" x2="266" y2="106" stroke="#1A1A1A" stroke-width="2"/>
+<path d="M614 76 q0 -46 26 -46 q26 0 26 46 z" fill="#1A1A1A"/>
+  <path d="M606 112 a34 30 0 0 1 68 0 z" fill="#1A1A1A"/>
+  <rect x="625" y="50" width="30" height="12" rx="6" fill="#fff"/><circle cx="633" cy="56" r="3" fill="#1A1A1A"/><circle cx="647" cy="56" r="3" fill="#1A1A1A"/>
+<rect x="1026" y="40" width="68" height="21" rx="4" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+    <circle cx="1038" cy="50.5" r="3" fill="#1A1A1A"/><line x1="1060" y1="50.5" x2="1084" y2="50.5" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="1026" y="65" width="68" height="21" rx="4" fill="#E0E0E0" stroke="#1A1A1A" stroke-width="2.5"/>
+    <circle cx="1038" cy="75.5" r="3" fill="#1A1A1A"/><line x1="1060" y1="75.5" x2="1084" y2="75.5" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="1026" y="90" width="68" height="21" rx="4" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+    <circle cx="1038" cy="100.5" r="3" fill="#1A1A1A"/><line x1="1060" y1="100.5" x2="1084" y2="100.5" stroke="#1A1A1A" stroke-width="2"/>
+<text x="230" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Người dùng</text>
+<text x="230" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#555" text-anchor="middle">(ứng dụng thật)</text>
+<text x="640" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Kẻ tấn công</text>
+<text x="1060" y="145" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Server</text>
+<text x="1060" y="166" font-family="Consolas, monospace" font-size="13.5" font-weight="400" fill="#555" text-anchor="middle">/auth/refresh</text>
+<line x1="230" y1="180" x2="230" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="640" y1="180" x2="640" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="1060" y1="180" x2="1060" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect x="20" y="190" width="1360" height="120" rx="10" fill="#F4F4F4"/>
+<circle cx="52" cy="216" r="16" fill="#1A1A1A"/>
+<text x="52" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="20" y="320" width="1360" height="120" rx="10" fill="#fff"/>
+<circle cx="52" cy="346" r="16" fill="#1A1A1A"/>
+<text x="52" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="20" y="450" width="1360" height="80" rx="10" fill="#F4F4F4"/>
+<circle cx="52" cy="476" r="16" fill="#1A1A1A"/>
+<text x="52" y="482" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect x="20" y="540" width="1360" height="120" rx="10" fill="#fff"/>
+<circle cx="52" cy="566" r="16" fill="#1A1A1A"/>
+<text x="52" y="572" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<rect x="20" y="670" width="1360" height="190" rx="10" fill="#F4F4F4"/>
+<circle cx="52" cy="696" r="16" fill="#1A1A1A"/>
+<text x="52" y="702" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">5</text>
+<rect x="20" y="870" width="1360" height="120" rx="10" fill="#fff"/>
+<circle cx="52" cy="896" r="16" fill="#1A1A1A"/>
+<text x="52" y="902" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">6</text>
+<line x1="230" y1="180" x2="230" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="640" y1="180" x2="640" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<line x1="1060" y1="180" x2="1060" y2="990" stroke="#9E9E9E" stroke-width="1.5" stroke-dasharray="6 6"/>
+<rect x="1053" y="215" width="14" height="75" fill="#fff" stroke="#1A1A1A" stroke-width="1.8"/>
+<line x1="230" y1="225" x2="1054" y2="225" stroke="#1A1A1A" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="430" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#1A1A1A" text-anchor="middle">đăng nhập</text>
+<line x1="1060" y1="280" x2="236" y2="280" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="373.2" y="266" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="399.59999999999997" y="285.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">AT1</text>
+<rect x="434" y="266" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="460.4" y="285.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT1</text>
+<text x="1090" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#555" text-anchor="start" font-style="italic">family F</text>
+<rect x="1053" y="345" width="14" height="75" fill="#fff" stroke="#1A1A1A" stroke-width="1.8"/>
+<line x1="230" y1="355" x2="1054" y2="355" stroke="#1A1A1A" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="403.6" y="326" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="430" y="345.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT1</text>
+<line x1="1060" y1="410" x2="236" y2="410" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="373.2" y="396" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="399.59999999999997" y="415.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">AT2</text>
+<rect x="434" y="396" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="460.4" y="415.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT2</text>
+<rect x="1103.6" y="366" width="52.8" height="28" rx="14" fill="#F4F4F4" stroke="#9E9E9E" stroke-width="2"/>
+<text x="1130" y="385.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#555" text-anchor="middle">RT1</text>
+<line x1="1111.6" y1="380" x2="1148.4" y2="380" stroke="#1A1A1A" stroke-width="2"/>
+<path d="M240 490 L630 490" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="3 5" marker-end="url(#a)"/>
+<rect x="408.6" y="476" width="52.8" height="28" rx="14" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2"/>
+<text x="435" y="495.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">RT2</text>
+<path d="M487 470 l-10 16 h10 l-10 16" fill="none" stroke="#1A1A1A" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="435" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle" font-style="italic">bị đánh cắp</text>
+<rect x="1053" y="565" width="14" height="75" fill="#fff" stroke="#1A1A1A" stroke-width="1.8"/>
+<line x1="640" y1="575" x2="1054" y2="575" stroke="#1A1A1A" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="823.6" y="546" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="850" y="565.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT2</text>
+<line x1="1060" y1="630" x2="646" y2="630" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<rect x="783.6" y="616" width="62.4" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="814.8000000000001" y="635.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">AT3'</text>
+<rect x="854" y="616" width="62.4" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="885.2" y="635.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT3'</text>
+<rect x="1103.6" y="586" width="52.8" height="28" rx="14" fill="#F4F4F4" stroke="#9E9E9E" stroke-width="2"/>
+<text x="1130" y="605.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#555" text-anchor="middle">RT2</text>
+<line x1="1111.6" y1="600" x2="1148.4" y2="600" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="1053" y="695" width="14" height="145" fill="#fff" stroke="#1A1A1A" stroke-width="1.8"/>
+<line x1="230" y1="705" x2="1054" y2="705" stroke="#1A1A1A" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="403.6" y="676" width="52.8" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="430" y="695.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT2</text>
+<rect x="1084" y="690" width="290" height="128" rx="10" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+<rect x="1084" y="690" width="290" height="36" rx="10" fill="#1A1A1A"/><rect x="1084" y="712" width="290" height="14" fill="#1A1A1A"/>
+<text x="1229" y="714" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">REUSE!</text>
+<text x="1229" y="752" font-family="Segoe UI, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#1A1A1A" text-anchor="middle">thu hồi cả family F</text>
+<rect x="1162.6" y="774" width="62.4" height="28" rx="14" fill="#F4F4F4" stroke="#9E9E9E" stroke-width="2"/>
+<text x="1193.8" y="793.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#555" text-anchor="middle">RT3'</text>
+<line x1="1170.6" y1="788" x2="1217" y2="788" stroke="#1A1A1A" stroke-width="2"/>
+<rect x="1233" y="774" width="62.4" height="28" rx="14" fill="#F4F4F4" stroke="#9E9E9E" stroke-width="2"/>
+<text x="1264.2" y="793.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#555" text-anchor="middle">AT3'</text>
+<line x1="1241" y1="788" x2="1287.4" y2="788" stroke="#1A1A1A" stroke-width="2"/>
+<line x1="1060" y1="830" x2="236" y2="830" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<path d="M430 830 L430 830 M430 830 L430 830" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/>
+<rect x="372" y="814" width="116" height="30" rx="15" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="430" y="835" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#1A1A1A" text-anchor="middle">đăng nhập lại</text>
+<rect x="1053" y="895" width="14" height="65" fill="#fff" stroke="#1A1A1A" stroke-width="1.8"/>
+<line x1="640" y1="905" x2="1054" y2="905" stroke="#1A1A1A" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="818.8" y="876" width="62.4" height="28" rx="14" fill="#fff" stroke="#1A1A1A" stroke-width="2"/>
+<text x="850" y="895.5" font-family="Consolas, monospace" font-size="14.5" font-weight="700" fill="#1A1A1A" text-anchor="middle">RT3'</text>
+<line x1="1060" y1="950" x2="646" y2="950" stroke="#1A1A1A" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#a)"/>
+<circle cx="850" cy="950" r="17" fill="#fff" stroke="#1A1A1A" stroke-width="2.5"/>
+<path d="M843 943 L857 957 M857 943 L843 957" stroke="#1A1A1A" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="640" cy="985" r="15" fill="#1A1A1A"/>
+<path d="M634 979 L646 991 M646 979 L634 991" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+</svg>

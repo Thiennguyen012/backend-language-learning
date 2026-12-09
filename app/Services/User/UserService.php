@@ -2,21 +2,29 @@
 
 namespace App\Services\User;
 
+use App\Models\SpeakingAssessment\SpeakingAssessment;
+use App\Models\SpeakingAssessment\SpeakingLevelAssessment;
 use App\Repositories\User\UserInterface;
+use App\Services\SpeakingAssessment\AudioEncryptionService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
     protected $userRepository;
+
     protected $userAvatarService;
+
+    protected $speakingAudioStorage;
 
     public function __construct(
         UserInterface $userRepository,
-        UserAvatarService $userAvatarService
+        UserAvatarService $userAvatarService,
+        AudioEncryptionService $speakingAudioStorage
     ) {
         $this->userRepository = $userRepository;
         $this->userAvatarService = $userAvatarService;
+        $this->speakingAudioStorage = $speakingAudioStorage;
     }
 
     public function getAll($search = '')
@@ -26,8 +34,8 @@ class UserService
 
         if ($search) {
             $where['orWhere'] = [
-                'name' => ['name', 'like', '%' . $search . '%'],
-                'phone' => ['phone', 'like', '%' . $search . '%']
+                'name' => ['name', 'like', '%'.$search.'%'],
+                'phone' => ['phone', 'like', '%'.$search.'%'],
             ];
         }
 
@@ -41,9 +49,9 @@ class UserService
 
         if ($search) {
             $where['orWhere'] = [
-                'name' => ['name', 'like', '%' . $search . '%'],
-                'email' => ['email', 'like', '%' . $search . '%'],
-                'phone' => ['phone', 'like', '%' . $search . '%']
+                'name' => ['name', 'like', '%'.$search.'%'],
+                'email' => ['email', 'like', '%'.$search.'%'],
+                'phone' => ['phone', 'like', '%'.$search.'%'],
             ];
         }
 
@@ -88,7 +96,7 @@ class UserService
         $avatar = $data['avatar'] ?? null;
         unset($data['avatar'], $data['password_confirmation']);
 
-        if (isset($data['password']) && !empty($data['password'])) {
+        if (isset($data['password']) && ! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
@@ -103,6 +111,8 @@ class UserService
 
     public function delete($user)
     {
+        $this->deleteSpeakingAudio($user->id);
+
         return $this->userRepository->delete($user);
     }
 
@@ -113,6 +123,23 @@ class UserService
 
     public function forceDelete($user)
     {
+        $this->deleteSpeakingAudio($user->id);
+
         return $this->userRepository->forceDelete($user);
+    }
+
+    /**
+     * Xóa dữ liệu giọng nói khi xóa tài khoản (cơ chế 6). Điểm số và nhận xét vẫn được giữ lại.
+     */
+    protected function deleteSpeakingAudio(int $userId): void
+    {
+        $this->speakingAudioStorage->deleteUserAudio($userId);
+
+        foreach ([SpeakingAssessment::class, SpeakingLevelAssessment::class] as $modelClass) {
+            $modelClass::query()
+                ->where('user_id', $userId)
+                ->whereNull('audio_deleted_at')
+                ->update(['audio_deleted_at' => now()]);
+        }
     }
 }

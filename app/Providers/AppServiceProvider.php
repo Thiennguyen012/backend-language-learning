@@ -31,6 +31,7 @@ use App\Services\SpeakingAssessment\OpenSpeakingLevelEvaluatorClient;
 use App\Services\SpeakingAssessment\PronunciationScorer;
 use App\Services\SpeakingAssessment\SpeakingLevelEvaluator;
 use App\Services\SpeakingAssessment\SpeechaceClient;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -78,6 +79,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Ở production mọi URL sinh ra (avatar, link audio...) phải là https,
+        // vì bản Android release chặn cleartext HTTP.
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }

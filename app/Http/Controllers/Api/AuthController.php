@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RefreshTokenRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Requests\Auth\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
@@ -59,13 +60,12 @@ class AuthController extends Controller
         ], Response::HTTP_CREATED);
     }
 
-    public function refresh(Request $request)
+    public function refresh(RefreshTokenRequest $request)
     {
-        $request->validate([
-            'refresh_token' => 'required|string',
+        $result = $this->authService->refresh($request->validated('refresh_token'), [
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
         ]);
-
-        $result = $this->authService->refresh($request->refresh_token);
 
         return response()->json([
             'status_code' => Response::HTTP_OK,

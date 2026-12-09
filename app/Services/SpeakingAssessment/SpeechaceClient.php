@@ -5,29 +5,19 @@ namespace App\Services\SpeakingAssessment;
 use App\Models\SpeakingAssessment\SpeakingAssessment;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class SpeechaceClient implements PronunciationScorer
 {
+    public function __construct(private AudioEncryptionService $audioStorage) {}
+
     /**
      * @throws ConnectionException
      */
     public function score(SpeakingAssessment $assessment): array
     {
-        $disk = Storage::disk(config('services.speechace.storage_disk'));
-        $stream = $disk->readStream($assessment->audio_path);
-
-        if (! is_resource($stream)) {
-            throw new RuntimeException('The speaking assessment audio file is unavailable.');
-        }
-
-        $audio = stream_get_contents($stream);
-        fclose($stream);
-
-        if (! is_string($audio) || $audio === '') {
-            throw new RuntimeException('The speaking assessment audio file is empty.');
-        }
+        // Giải mã trong bộ nhớ ngay trước khi gửi sang Speechace.
+        $audio = $this->audioStorage->read($assessment->audio_path);
 
         $baseUrl = rtrim((string) config('services.speechace.base_url'), '/');
         $query = http_build_query([
@@ -51,7 +41,7 @@ class SpeechaceClient implements PronunciationScorer
             $response = Http::connectTimeout(10)
                 ->timeout(40)
                 ->asMultipart()
-                ->attach('user_audio_file', $audio, basename($assessment->audio_path))
+                ->attach('user_audio_file', $audio, $this->audioStorage->originalName($assessment->audio_path))
                 ->post($url, $body);
         } catch (ConnectionException) {
             throw new RuntimeException('Speechace connection failed.');

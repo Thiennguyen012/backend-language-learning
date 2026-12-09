@@ -53,6 +53,8 @@ class PronunciationSentenceApiTest extends TestCase
             $table->string('dialect', 10);
             $table->string('status', 20)->default('queued');
             $table->string('audio_path');
+            $table->timestamp('audio_expires_at')->nullable();
+            $table->timestamp('audio_deleted_at')->nullable();
             $table->text('transcript')->nullable();
             $table->json('result')->nullable();
             $table->string('error_code', 80)->nullable();

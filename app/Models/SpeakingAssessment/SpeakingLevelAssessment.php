@@ -28,6 +28,8 @@ class SpeakingLevelAssessment extends Model
         'response_seconds',
         'status',
         'audio_path',
+        'audio_expires_at',
+        'audio_deleted_at',
         'transcript',
         'result',
         'error_code',
@@ -41,6 +43,8 @@ class SpeakingLevelAssessment extends Model
             'result' => 'array',
             'answered_at' => 'datetime',
             'processed_at' => 'datetime',
+            'audio_expires_at' => 'datetime',
+            'audio_deleted_at' => 'datetime',
         ];
     }
 

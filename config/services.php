@@ -30,6 +30,12 @@ return [
         'storage_disk' => env('SPEAKING_AUDIO_DISK', 'local'),
     ],
 
+    // Mã hóa audio khi lưu (AES-256-GCM) và thời hạn lưu file ghi âm.
+    'speaking_audio' => [
+        'encryption_key' => env('AUDIO_ENCRYPTION_KEY'),
+        'retention_days' => (int) env('SPEAKING_AUDIO_RETENTION_DAYS', 30),
+    ],
+
     'openpronounce' => [
         'url' => env('OPENPRONOUNCE_URL'),
         'timeout' => env('OPENPRONOUNCE_TIMEOUT', 600),

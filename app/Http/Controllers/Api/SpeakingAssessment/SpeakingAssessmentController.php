@@ -8,16 +8,17 @@ use App\Http\Resources\SpeakingAssessmentResource;
 use App\Jobs\ScoreSpeakingAssessment;
 use App\Models\SpeakingAssessment\PronunciationSentence;
 use App\Models\SpeakingAssessment\SpeakingAssessment;
+use App\Services\SpeakingAssessment\AudioEncryptionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SpeakingAssessmentController extends Controller
 {
+    public function __construct(private AudioEncryptionService $audioStorage) {}
+
     /**
      * Nhận audio từ Android, lưu request ở trạng thái queued và trả HTTP 202.
      * Việc gọi model AI được giao cho ScoreSpeakingAssessment để request không bị treo lâu.
@@ -65,20 +66,8 @@ class SpeakingAssessmentController extends Controller
         }
 
         $uuid = (string) Str::uuid();
-        $disk = config('services.speechace.storage_disk');
-        $extension = strtolower($audio->getClientOriginalExtension());
-        $path = $audio->storeAs(
-            'speaking-assessments/'.$request->user()->id,
-            $uuid.'.'.$extension,
-            $disk
-        );
-
-        if (! $path) {
-            return response()->json([
-                'status_code' => Response::HTTP_INTERNAL_SERVER_ERROR,
-                'message' => 'The audio could not be stored.',
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        // Audio được mã hóa AES-256-GCM trước khi ghi xuống disk (cơ chế 6).
+        $path = $this->audioStorage->store($audio, 'speaking-assessments/'.$request->user()->id, $uuid);
 
         try {
             $assessment = DB::transaction(function () use ($request, $uuid, $path, $idempotencyKey, $requestHash, $sentence, $referenceText, $dialect) {
@@ -92,10 +81,11 @@ class SpeakingAssessmentController extends Controller
                     'dialect' => $dialect,
                     'status' => SpeakingAssessment::STATUS_QUEUED,
                     'audio_path' => $path,
+                    'audio_expires_at' => now()->addDays(config('services.speaking_audio.retention_days')),
                 ]);
             });
         } catch (QueryException $exception) {
-            Storage::disk($disk)->delete($path);
+            $this->audioStorage->delete($path);
 
             $existing = SpeakingAssessment::query()
                 ->where('user_id', $request->user()->id)
@@ -108,7 +98,7 @@ class SpeakingAssessmentController extends Controller
 
             throw $exception;
         } catch (\Throwable $exception) {
-            Storage::disk($disk)->delete($path);
+            $this->audioStorage->delete($path);
 
             throw $exception;
         }
@@ -132,11 +122,12 @@ class SpeakingAssessmentController extends Controller
             ], Response::HTTP_CONFLICT);
         }
 
+        // Header này cho middleware quota biết đây là request gửi lại, không tính thêm lượt.
         return response()->json([
             'status_code' => Response::HTTP_ACCEPTED,
             'message' => 'Speaking assessment already exists.',
             'data' => new SpeakingAssessmentResource($assessment),
-        ], Response::HTTP_ACCEPTED);
+        ], Response::HTTP_ACCEPTED, ['X-Idempotent-Replay' => 'true']);
     }
 
     public function show(string $uuid): JsonResponse
@@ -161,26 +152,35 @@ class SpeakingAssessmentController extends Controller
         ], Response::HTTP_OK);
     }
 
-    public function audio(string $uuid): StreamedResponse|JsonResponse
+    public function audio(string $uuid): Response|JsonResponse
     {
         $assessment = SpeakingAssessment::query()
             ->where('uuid', $uuid)
             ->where('user_id', request()->user()->id)
             ->first();
 
-        $disk = config('services.speechace.storage_disk');
+        if ($assessment?->audio_deleted_at) {
+            return response()->json([
+                'status_code' => Response::HTTP_GONE,
+                'message' => 'Speaking assessment audio has expired and was deleted.',
+            ], Response::HTTP_GONE);
+        }
 
-        if (! $assessment || ! Storage::disk($disk)->exists($assessment->audio_path)) {
+        if (! $assessment || ! $this->audioStorage->exists($assessment->audio_path)) {
             return response()->json([
                 'status_code' => Response::HTTP_NOT_FOUND,
                 'message' => 'Speaking assessment audio not found.',
             ], Response::HTTP_NOT_FOUND);
         }
 
-        return Storage::disk($disk)->download(
-            $assessment->audio_path,
-            basename($assessment->audio_path)
-        );
+        // Giải mã trong bộ nhớ và trả cho chủ sở hữu; file trên disk vẫn luôn là bản mã.
+        $name = $this->audioStorage->originalName($assessment->audio_path);
+
+        return response($this->audioStorage->read($assessment->audio_path), Response::HTTP_OK, [
+            'Content-Type' => $this->audioStorage->mimeType($assessment->audio_path),
+            'Content-Disposition' => 'attachment; filename="'.$name.'"',
+            'Cache-Control' => 'private, no-store',
+        ]);
     }
 
     public function destroy(string $uuid): JsonResponse
@@ -197,7 +197,7 @@ class SpeakingAssessmentController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        Storage::disk(config('services.speechace.storage_disk'))->delete($assessment->audio_path);
+        $this->audioStorage->delete($assessment->audio_path);
         $assessment->delete();
 
         return response()->json([

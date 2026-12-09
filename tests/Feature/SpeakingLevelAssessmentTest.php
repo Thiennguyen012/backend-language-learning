@@ -41,6 +41,8 @@ class SpeakingLevelAssessmentTest extends TestCase
             $table->unsignedSmallInteger('response_seconds')->default(90);
             $table->string('status')->default('awaiting_answer');
             $table->string('audio_path')->nullable();
+            $table->timestamp('audio_expires_at')->nullable();
+            $table->timestamp('audio_deleted_at')->nullable();
             $table->text('transcript')->nullable();
             $table->json('result')->nullable();
             $table->string('error_code')->nullable();

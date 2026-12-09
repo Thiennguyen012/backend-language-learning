@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1060" viewBox="0 0 1300 1060">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1A1A1A"/></marker></defs>
+<rect width="1300" height="1060" fill="#fff"/>
+<rect x="30" y="170" width="1240" height="230" rx="14" fill="#F4F4F4" stroke="#E0E0E0" stroke-width="1.5"/>
+<rect x="30" y="170" width="150" height="230" rx="14" fill="#E0E0E0"/><rect x="160" y="171" width="20" height="228" fill="#E0E0E0"/>
+<text x="105" y="273" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">Lớp 1</text>
+<text x="105" y="297" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Xác thực</text>
+<rect x="30" y="410" width="1240" height="230" rx="14" fill="#fff" stroke="#E0E0E0" stroke-width="1.5"/>
+<rect x="30" y="410" width="150" height="230" rx="14" fill="#E0E0E0"/><rect x="160" y="411" width="20" height="228" fill="#E0E0E0"/>
+<text x="105" y="501" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">Lớp 2</text>
+<text x="105" y="525" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">RBAC</text>
+<text x="105" y="549" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">(chức năng)</text>
+<rect x="30" y="650" width="1240" height="250" rx="14" fill="#F4F4F4" stroke="#E0E0E0" stroke-width="1.5"/>
+<rect x="30" y="650" width="150" height="250" rx="14" fill="#E0E0E0"/><rect x="160" y="651" width="20" height="248" fill="#E0E0E0"/>
+<text x="105" y="751" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">Lớp 3</text>
+<text x="105" y="775" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">Object-level</text>
+<text x="105" y="799" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">(BOLA/IDOR)</text>
+<rect x="330" y="40" width="460" height="86" rx="43" fill="#1A1A1A"/>
+<rect x="360" y="58" width="30" height="50" rx="6" fill="none" stroke="#fff" stroke-width="2.5"/><line x1="369" y1="100" x2="381" y2="100" stroke="#fff" stroke-width="2"/>
+<text x="580" y="78" font-family="Consolas, monospace" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">GET /speaking-assessments/{uuid}</text>
+<text x="580" y="104" font-family="Consolas, monospace" font-size="15" font-weight="400" fill="#ccc" text-anchor="middle">Authorization: Bearer &lt;token&gt;</text>
+<line x1="560" y1="126" x2="560" y2="196" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<path d="M560 205 L740 285 L560 365 L380 285 Z" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<text x="560" y="263" font-family="Consolas, monospace" font-size="14" font-weight="400" fill="#555" text-anchor="middle">auth:sanctum</text>
+<text x="560" y="291" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Token hợp lệ?</text>
+<text x="560" y="315" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">còn hạn, chưa thu hồi</text>
+<line x1="740" y1="285" x2="934" y2="285" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="840" y="273" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="middle">Không</text>
+<rect x="940" y="239" width="240" height="92" rx="12" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<rect x="940" y="239" width="74" height="92" rx="12" fill="#1A1A1A"/><rect x="1000" y="239" width="14" height="92" fill="#1A1A1A"/>
+<circle cx="969" cy="285" r="10" fill="none" stroke="#fff" stroke-width="3"/><path d="M979 285 H997 M991 285 v8 M997 285 v8" stroke="#fff" stroke-width="3" fill="none"/><path d="M955 267 L999 303" stroke="#fff" stroke-width="3"/>
+<text x="1098" y="281" font-family="Consolas, monospace" font-size="30" font-weight="700" fill="#1A1A1A" text-anchor="middle">401</text>
+<text x="1098" y="309" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#555" text-anchor="middle">Unauthorized</text>
+<line x1="560" y1="360" x2="560" y2="450" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="574" y="411" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="start">Có</text>
+<path d="M560 445 L740 525 L560 605 L380 525 Z" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<text x="560" y="503" font-family="Consolas, monospace" font-size="14" font-weight="400" fill="#555" text-anchor="middle">permission:attempt.do</text>
+<text x="560" y="531" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Role có quyền?</text>
+<text x="560" y="555" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#555" text-anchor="middle">super admin: bỏ qua</text>
+<line x1="740" y1="525" x2="934" y2="525" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="840" y="513" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="middle">Không</text>
+<rect x="940" y="479" width="240" height="92" rx="12" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<rect x="940" y="479" width="74" height="92" rx="12" fill="#1A1A1A"/><rect x="1000" y="479" width="14" height="92" fill="#1A1A1A"/>
+<circle cx="977" cy="525" r="17" fill="none" stroke="#fff" stroke-width="3.5"/><line x1="965" y1="537" x2="989" y2="513" stroke="#fff" stroke-width="3.5"/>
+<text x="1098" y="521" font-family="Consolas, monospace" font-size="30" font-weight="700" fill="#1A1A1A" text-anchor="middle">403</text>
+<text x="1098" y="549" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#555" text-anchor="middle">Forbidden</text>
+<line x1="560" y1="600" x2="560" y2="680" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="574" y="646" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="start">Có</text>
+<rect x="310" y="680" width="500" height="64" rx="10" fill="#E0E0E0" stroke="#1A1A1A" stroke-width="2.4"/>
+<text x="560" y="707" font-family="Consolas, monospace" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">WHERE uuid = ?</text>
+<text x="560" y="731" font-family="Consolas, monospace" font-size="17" font-weight="700" fill="#1A1A1A" text-anchor="middle">AND user_id = auth()->id()</text>
+<line x1="560" y1="744" x2="560" y2="774" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<path d="M560 774 L670 824 L560 874 L450 824 Z" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<text x="560" y="831" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1A1A1A" text-anchor="middle">Tìm thấy?</text>
+<line x1="670" y1="824" x2="934" y2="824" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="805" y="812" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="middle">Không</text>
+<rect x="940" y="778" width="240" height="92" rx="12" fill="#fff" stroke="#1A1A1A" stroke-width="2.6"/>
+<rect x="940" y="778" width="74" height="92" rx="12" fill="#1A1A1A"/><rect x="1000" y="778" width="14" height="92" fill="#1A1A1A"/>
+<path d="M957 824 Q977 806 997 824 Q977 842 957 824 Z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="977" cy="824" r="5" fill="#fff"/><path d="M957 808 L997 840" stroke="#fff" stroke-width="3"/>
+<text x="1098" y="820" font-family="Consolas, monospace" font-size="30" font-weight="700" fill="#1A1A1A" text-anchor="middle">404</text>
+<text x="1098" y="848" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#555" text-anchor="middle">Not Found</text>
+<text x="1060" y="893" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#555" text-anchor="middle" font-style="italic">không lộ tài nguyên của người khác</text>
+<line x1="560" y1="874" x2="560" y2="944" stroke="#1A1A1A" stroke-width="2.4" marker-end="url(#a)"/>
+<text x="574" y="915" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#1A1A1A" text-anchor="start">Có</text>
+<rect x="390" y="944" width="340" height="80" rx="40" fill="#fff" stroke="#1A1A1A" stroke-width="3"/>
+<circle cx="448" cy="984" r="22" fill="#1A1A1A"/><path d="M437 984 l8 8 l15 -16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="582" y="980" font-family="Consolas, monospace" font-size="30" font-weight="700" fill="#1A1A1A" text-anchor="middle">200</text>
+<text x="582" y="1006" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#555" text-anchor="middle">Trả dữ liệu của chính mình</text>
+</svg>

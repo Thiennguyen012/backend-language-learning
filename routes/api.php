@@ -29,9 +29,9 @@ Route::get('/test-cors', function () {
 
 Route::prefix('admin')->group(function () {
     Route::prefix('auth')->group(function () {
-        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-        Route::post('/refresh', [AuthController::class, 'refresh']);
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,auth-register');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1,auth-login');
+        Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:10,1,auth-refresh');
 
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('/logout', [AuthController::class, 'logout']);
@@ -46,21 +46,21 @@ Route::prefix('admin')->group(function () {
         Route::get('/my-attempts', [UserTestAttemptController::class, 'myAttempts'])->middleware('permission:attempt.history');
         // Pronunciation flow: lấy câu -> upload audio -> polling kết quả.
         Route::get('/pronunciation-sentences/random', [PronunciationSentenceController::class, 'random'])
-            ->middleware(['permission:attempt.do', 'throttle:30,1']);
+            ->middleware(['permission:attempt.do', 'throttle:30,1,pronunciation-sentence']);
         Route::prefix('speaking-assessments')->middleware('permission:attempt.do')->group(function () {
-            Route::post('/', [SpeakingAssessmentController::class, 'store'])->middleware('throttle:5,1');
+            Route::post('/', [SpeakingAssessmentController::class, 'store'])->middleware(['throttle:5,1,speaking-store', 'quota:pronunciation']);
             Route::get('/{uuid}/audio', [SpeakingAssessmentController::class, 'audio'])
-                ->middleware('throttle:30,1')
+                ->middleware('throttle:30,1,speaking-audio')
                 ->name('speaking-assessments.audio');
-            Route::get('/{uuid}', [SpeakingAssessmentController::class, 'show'])->middleware('throttle:60,1');
-            Route::delete('/{uuid}', [SpeakingAssessmentController::class, 'destroy'])->middleware('throttle:10,1');
+            Route::get('/{uuid}', [SpeakingAssessmentController::class, 'show'])->middleware('throttle:60,1,speaking-show');
+            Route::delete('/{uuid}', [SpeakingAssessmentController::class, 'destroy'])->middleware('throttle:10,1,speaking-destroy');
         });
         Route::prefix('speaking-level-assessments')->middleware('permission:attempt.do')->group(function () {
-            Route::get('/topics', [SpeakingLevelAssessmentController::class, 'topics'])->middleware('throttle:30,1');
-            Route::post('/', [SpeakingLevelAssessmentController::class, 'store'])->middleware('throttle:10,1');
-            Route::post('/{uuid}/answer', [SpeakingLevelAssessmentController::class, 'submitAnswer'])->middleware('throttle:10,1');
-            Route::get('/{uuid}', [SpeakingLevelAssessmentController::class, 'show'])->middleware('throttle:60,1');
-            Route::delete('/{uuid}', [SpeakingLevelAssessmentController::class, 'destroy'])->middleware('throttle:10,1');
+            Route::get('/topics', [SpeakingLevelAssessmentController::class, 'topics'])->middleware('throttle:30,1,level-topics');
+            Route::post('/', [SpeakingLevelAssessmentController::class, 'store'])->middleware('throttle:10,1,level-store');
+            Route::post('/{uuid}/answer', [SpeakingLevelAssessmentController::class, 'submitAnswer'])->middleware(['throttle:10,1,level-answer', 'quota:speaking_level']);
+            Route::get('/{uuid}', [SpeakingLevelAssessmentController::class, 'show'])->middleware('throttle:60,1,level-show');
+            Route::delete('/{uuid}', [SpeakingLevelAssessmentController::class, 'destroy'])->middleware('throttle:10,1,level-destroy');
         });
         Route::get('/word-types', [WordTypeController::class, 'index']);
         Route::get('/question-types', [QuestionTypeController::class, 'index']);

@@ -8,13 +8,15 @@ use App\Http\Requests\SpeakingAssessment\SubmitSpeakingLevelAnswerRequest;
 use App\Http\Resources\SpeakingLevelAssessmentResource;
 use App\Jobs\EvaluateSpeakingLevelAnswer;
 use App\Models\SpeakingAssessment\SpeakingLevelAssessment;
+use App\Services\SpeakingAssessment\AudioEncryptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class SpeakingLevelAssessmentController extends Controller
 {
+    public function __construct(private AudioEncryptionService $audioStorage) {}
+
     public function topics(): JsonResponse
     {
         $topics = collect(config('speaking_level.topics', []))
@@ -72,22 +74,16 @@ class SpeakingLevelAssessmentController extends Controller
             ], Response::HTTP_CONFLICT);
         }
 
-        $audio = $request->file('audio');
-        $path = $audio->storeAs(
+        // Audio được mã hóa AES-256-GCM trước khi ghi xuống disk (cơ chế 6).
+        $path = $this->audioStorage->store(
+            $request->file('audio'),
             'speaking-level-assessments/'.$request->user()->id,
-            $assessment->uuid.'.'.strtolower($audio->getClientOriginalExtension()),
-            config('services.speaking_assessment.storage_disk')
+            $assessment->uuid
         );
-
-        if (! $path) {
-            return response()->json([
-                'status_code' => Response::HTTP_INTERNAL_SERVER_ERROR,
-                'message' => 'The speaking answer audio could not be stored.',
-            ], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
 
         $assessment->update([
             'audio_path' => $path,
+            'audio_expires_at' => now()->addDays(config('services.speaking_audio.retention_days')),
             'status' => SpeakingLevelAssessment::STATUS_QUEUED,
             'answered_at' => now(),
         ]);
@@ -124,10 +120,7 @@ class SpeakingLevelAssessmentController extends Controller
             return $this->notFound();
         }
 
-        if ($assessment->audio_path) {
-            Storage::disk(config('services.speaking_assessment.storage_disk'))
-                ->delete($assessment->audio_path);
-        }
+        $this->audioStorage->delete($assessment->audio_path);
         $assessment->delete();
 
         return response()->json([

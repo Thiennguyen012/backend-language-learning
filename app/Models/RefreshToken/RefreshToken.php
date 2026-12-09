@@ -10,6 +10,7 @@ class RefreshToken extends Model
 {
     protected $fillable = [
         'user_id',
+        'family_id',
         'token',
         'expires_at',
         'device_name',
@@ -17,11 +18,19 @@ class RefreshToken extends Model
         'user_agent',
         'last_used_at',
         'is_revoked',
+        'replaced_by_id',
+        'access_token_id',
+        'revoked_at',
+    ];
+
+    protected $hidden = [
+        'token',
     ];
 
     protected $casts = [
         'expires_at' => 'datetime',
         'last_used_at' => 'datetime',
+        'revoked_at' => 'datetime',
         'is_revoked' => 'boolean',
     ];
 
@@ -46,7 +55,7 @@ class RefreshToken extends Model
      */
     public function isValid(): bool
     {
-        return !$this->is_revoked && !$this->isExpired();
+        return ! $this->is_revoked && ! $this->isExpired();
     }
 
     /**
@@ -55,6 +64,8 @@ class RefreshToken extends Model
     public function revoke(): bool
     {
         $this->is_revoked = true;
+        $this->revoked_at = now();
+
         return $this->save();
     }
 }
