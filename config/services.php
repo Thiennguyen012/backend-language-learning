@@ -41,6 +41,11 @@ return [
         'timeout' => env('OPENPRONOUNCE_TIMEOUT', 600),
     ],
 
+    // Bộ chấm mô phỏng cho phép đo cục bộ; chỉ chạy khi APP_ENV là local hoặc testing.
+    'speaking_fixture' => [
+        'delay_seconds' => env('SPEAKING_FIXTURE_DELAY_SECONDS', 90),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
