@@ -26,9 +26,12 @@ class SpeakingAssessmentController extends Controller
     public function store(StoreSpeakingAssessmentRequest $request): JsonResponse
     {
         $provider = config('services.speaking_assessment.provider');
-        $configured = $provider === 'openpronounce'
-            ? (bool) config('services.openpronounce.url')
-            : (bool) config('services.speechace.api_key');
+        $configured = match ($provider) {
+            'openpronounce' => (bool) config('services.openpronounce.url'),
+            // Bộ chấm mô phỏng chỉ hợp lệ trên môi trường đo cục bộ.
+            'fixture' => app()->environment(['local', 'testing']),
+            default => (bool) config('services.speechace.api_key'),
+        };
 
         if (! $configured) {
             return response()->json([
