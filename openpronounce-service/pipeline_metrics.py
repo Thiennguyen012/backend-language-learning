@@ -5,7 +5,8 @@ from time import perf_counter_ns
 class PipelineMetrics:
     """One clock origin per scoring request. All offsets and durations use milliseconds."""
 
-    def __init__(self):
+    def __init__(self, profile="legacy"):
+        self.profile = profile
         self.origin = perf_counter_ns()
         self.spans = {}
         self.lookup_count = 0
@@ -25,7 +26,7 @@ class PipelineMetrics:
         timing = {name + "_ms": span["duration_ms"] for name, span in self.spans.items()}
         timing["service_ms"] = (perf_counter_ns() - self.origin) / 1_000_000
         return {
-            "profile": "legacy",
+            "profile": self.profile,
             "feedback_schedule": "serial",
             "pipeline_version": "speaking-v1",
             "timing": timing,

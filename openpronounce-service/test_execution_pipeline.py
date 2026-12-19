@@ -6,6 +6,18 @@ from pipeline_metrics import PipelineMetrics
 
 
 class ExecutionPipelineTest(unittest.TestCase):
+    def test_fixed_profiles_use_one_shared_decode_and_score(self):
+        for profile, path in [("server_pcm_v1", "input.wav"), ("local_aac_v1", "input.m4a")]:
+            with self.subTest(profile=profile):
+                metrics = PipelineMetrics(profile)
+                decoder = Mock(return_value="pcm")
+                scorer = Mock(return_value={"score": 97, "differences": {"errors": []}})
+                result = score_pronunciation(path, "Hello", "en", metrics, decoder, scorer)
+                decoder.assert_called_once_with(path)
+                scorer.assert_called_once_with("pcm", "Hello", lang="en")
+                self.assertEqual(result["execution"]["profile"], profile)
+                self.assertEqual(result["execution"]["feedback_schedule"], "serial")
+
     def test_monotonic_stage_order_and_no_lookup_when_no_errors(self):
         decoded = object()
         decoder = Mock(return_value=decoded)

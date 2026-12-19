@@ -2,6 +2,7 @@ import os
 import json
 import math
 import tempfile
+import shutil
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -131,19 +132,22 @@ def pronunciation(
     feedback_schedule: str = Form("serial"),
 ) -> dict:
     """Chấm một câu ngắn bằng cách so audio với expected_text."""
-    if execution_profile != "legacy" or feedback_schedule != "serial":
+    if execution_profile not in {"legacy", "local_aac_v1", "server_pcm_v1"} or feedback_schedule != "serial":
         raise HTTPException(status_code=422, detail="Unsupported speaking execution mode.")
-    metrics = PipelineMetrics()
+    metrics = PipelineMetrics(execution_profile)
     if lang not in {"en", "fr", "es", "de", "it", "pt", "nl"}:
         raise HTTPException(status_code=422, detail="Unsupported OpenPronounce language.")
     if not expected_text.strip():
         raise HTTPException(status_code=422, detail="expected_text is required.")
 
     suffix = Path(file.filename or "audio.wav").suffix or ".wav"
+    expected_suffix = {"server_pcm_v1": ".wav", "local_aac_v1": ".m4a"}.get(execution_profile)
+    if expected_suffix and suffix.lower() != expected_suffix:
+        raise HTTPException(status_code=422, detail="Audio format does not match execution profile.")
     try:
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temporary:
-            temporary.write(file.file.read())
             audio_path = temporary.name
+            shutil.copyfileobj(file.file, temporary, length=64 * 1024)
 
         # OpenPronounce cần đường dẫn file, nên UploadFile được chuyển thành file tạm.
         return score_pronunciation(

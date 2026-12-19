@@ -156,6 +156,51 @@ class SpeakingExecutionProfileTest extends TestCase
         $this->assertGreaterThanOrEqual(0, $metrics['timing']['job_ms']);
     }
 
+    public function test_pcm_profile_replays_only_the_same_request(): void
+    {
+        config(['services.speaking_assessment.experiments' => true]);
+        $wav = 'RIFF'.pack('V', 38).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 44100, 88200, 2, 16).'data'.pack('Vv', 2, 0);
+        $fields = ['execution_profile' => 'server_pcm_v1', 'audio' => UploadedFile::fake()->createWithContent('input.wav', $wav)];
+        $id = $this->submit($fields)->assertAccepted()->json('data.id');
+        $this->assertDatabaseHas('speaking_assessments', ['uuid' => $id, 'execution_profile' => 'server_pcm_v1']);
+        $this->submit($fields)->assertAccepted()->assertHeader('X-Idempotent-Replay', 'true');
+        $this->submit(['execution_profile' => 'legacy'] + $fields)->assertConflict();
+        Queue::assertPushed(ScoreSpeakingAssessment::class, 1);
+    }
+
+    public function test_experimental_audio_requires_matching_container_and_extension(): void
+    {
+        config(['services.speaking_assessment.experiments' => true]);
+        foreach (['local_aac_v1' => 'm4a', 'server_pcm_v1' => 'wav'] as $profile => $extension) {
+            foreach (['RIFF', 'ftyp mp4a mdat'] as $invalid) {
+                $file = UploadedFile::fake()->createWithContent('audio.'.$extension, $invalid);
+                $this->submit(['execution_profile' => $profile, 'audio' => $file])
+                    ->assertUnprocessable()->assertJsonValidationErrors('audio');
+            }
+        }
+        Queue::assertNothingPushed();
+    }
+
+    public function test_android_aac_container_and_extended_mdat_size(): void
+    {
+        config(['services.speaking_assessment.experiments' => true]);
+        // Only the ISO box layout is tested here. Real AAC decoding is covered on the emulator.
+        $box = static fn (string $name, string $bytes) => pack('N', 8 + strlen($bytes)).$name.$bytes;
+        $esds = $box('esds', hex2bin('000000000319000000041140150003000000fa000000fa0005021208060102'));
+        $audio = $box('mp4a', str_repeat("\0", 16).pack('nnNN', 1, 16, 0, 44100 << 16).$esds);
+        $description = $box('stsd', pack('NN', 0, 1).$audio);
+        $timing = $box('mdhd', str_repeat("\0", 12).pack('NN', 44100, 44100));
+        $media = $box('mdia', $timing.$box('minf', $box('stbl', $description)));
+        $bytes = $box('ftyp', 'mp42').$box('moov', $box('trak', $media)).pack('Na4J', 1, 'mdat', 17)."\0";
+        $fields = ['execution_profile' => 'local_aac_v1'];
+        $this->submit($fields + ['audio' => UploadedFile::fake()->createWithContent('answer.m4a', $bytes)])->assertAccepted();
+        $this->submit($fields + ['audio' => UploadedFile::fake()->createWithContent('answer.wav', $bytes)])
+            ->assertUnprocessable()->assertJsonValidationErrors('audio');
+        $damaged = str_replace("\x12\x08", "\x11\x90", $bytes);
+        $this->submit($fields + ['audio' => UploadedFile::fake()->createWithContent('answer.m4a', $damaged)])
+            ->assertUnprocessable()->assertJsonValidationErrors('audio');
+    }
+
     public function test_experiment_identity_is_bound_to_the_submission(): void
     {
         config(['services.speaking_assessment.experiments' => true]);
