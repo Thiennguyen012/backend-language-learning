@@ -1,3 +1,4 @@
+import asyncio
 import os
 import json
 import math
@@ -5,13 +6,16 @@ import tempfile
 import shutil
 import urllib.error
 import urllib.request
+from concurrent.futures import CancelledError
 from pathlib import Path
+from threading import Event
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from faster_whisper import WhisperModel
 from openpronounce import load_audio, compare_audio_with_text
 from pipeline_metrics import PipelineMetrics
-from execution_pipeline import score_pronunciation
+from execution_pipeline import score_pronunciation, supports_execution, watch_disconnect
 
 app = FastAPI(title="OpenPronounce service")
 _whisper_model = None
@@ -124,7 +128,8 @@ def health() -> dict[str, str]:
 
 
 @app.post("/pronunciation")
-def pronunciation(
+async def pronunciation(
+    request: Request,
     file: UploadFile = File(...),
     expected_text: str = Form(...),
     lang: str = Form("en"),
@@ -132,9 +137,10 @@ def pronunciation(
     feedback_schedule: str = Form("serial"),
 ) -> dict:
     """Chấm một câu ngắn bằng cách so audio với expected_text."""
-    if execution_profile not in {"legacy", "local_aac_v1", "server_pcm_v1"} or feedback_schedule != "serial":
+    experiments = os.getenv("SPEAKING_EXECUTION_EXPERIMENTS", "").lower() in {"true", "1"}
+    if not supports_execution(execution_profile, feedback_schedule, experiments):
         raise HTTPException(status_code=422, detail="Unsupported speaking execution mode.")
-    metrics = PipelineMetrics(execution_profile)
+    metrics = PipelineMetrics(execution_profile, feedback_schedule)
     if lang not in {"en", "fr", "es", "de", "it", "pt", "nl"}:
         raise HTTPException(status_code=422, detail="Unsupported OpenPronounce language.")
     if not expected_text.strip():
@@ -144,15 +150,33 @@ def pronunciation(
     expected_suffix = {"server_pcm_v1": ".wav", "local_aac_v1": ".m4a"}.get(execution_profile)
     if expected_suffix and suffix.lower() != expected_suffix:
         raise HTTPException(status_code=422, detail="Audio format does not match execution profile.")
+
+    cancelled = Event()
+    watcher = asyncio.create_task(watch_disconnect(request.receive, cancelled))
     try:
+        return await run_in_threadpool(
+            _pronunciation, file, suffix, expected_text.strip(), lang, metrics, cancelled
+        )
+    finally:
+        cancelled.set()
+        watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)
+
+
+def _pronunciation(file, suffix, expected_text, lang, metrics, cancelled):
+    try:
+        if cancelled.is_set():
+            raise CancelledError()
         with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temporary:
             audio_path = temporary.name
             shutil.copyfileobj(file.file, temporary, length=64 * 1024)
 
         # OpenPronounce cần đường dẫn file, nên UploadFile được chuyển thành file tạm.
         return score_pronunciation(
-            audio_path, expected_text.strip(), lang, metrics, load_audio, compare_audio_with_text
+            audio_path, expected_text, lang, metrics, load_audio, compare_audio_with_text, cancelled
         )
+    except CancelledError as exception:
+        raise HTTPException(status_code=499, detail="Pronunciation request cancelled.") from exception
     except Exception as exception:
         raise HTTPException(status_code=500, detail="Pronunciation scoring failed.") from exception
     finally:

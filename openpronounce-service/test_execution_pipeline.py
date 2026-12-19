@@ -1,11 +1,23 @@
 import unittest
 from unittest.mock import Mock
 
-from execution_pipeline import score_pronunciation
+from execution_pipeline import score_pronunciation, supports_execution
 from pipeline_metrics import PipelineMetrics
 
 
 class ExecutionPipelineTest(unittest.TestCase):
+    def test_only_known_modes_are_enabled_by_the_experiment_flag(self):
+        for profile in ("legacy", "server_pcm_v1", "local_aac_v1"):
+            for schedule in ("serial", "parallel2"):
+                self.assertTrue(supports_execution(profile, schedule, True))
+                self.assertEqual(supports_execution(profile, schedule, False),
+                                 profile == "legacy" and schedule == "serial")
+                metrics = PipelineMetrics(profile, schedule)
+                result = score_pronunciation("input", "Hi", "en", metrics, Mock(), Mock(return_value={"score": 99}))
+                self.assertEqual(result["execution"]["feedback_schedule"], schedule)
+        self.assertFalse(supports_execution("legacy", "parallel3", True))
+        self.assertFalse(supports_execution("adaptive", "parallel2", True))
+
     def test_fixed_profiles_use_one_shared_decode_and_score(self):
         for profile, path in [("server_pcm_v1", "input.wav"), ("local_aac_v1", "input.m4a")]:
             with self.subTest(profile=profile):

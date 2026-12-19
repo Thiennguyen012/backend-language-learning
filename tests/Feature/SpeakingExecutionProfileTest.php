@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\SpeakingAssessment\PronunciationScorer;
 use Illuminate\Contracts\Queue\Job;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -70,8 +71,40 @@ class SpeakingExecutionProfileTest extends TestCase
             $this->submit($fields)->assertUnprocessable()->assertJsonValidationErrors(array_keys($fields));
         }
         config(['services.speaking_assessment.experiments' => true, 'services.speaking_assessment.provider' => 'fixture']);
-        $this->submit(['experiment_id' => 'local-run'])->assertUnprocessable();
+        $this->submit(['experiment_id' => 'local-run', 'feedback_schedule' => 'parallel2'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['experiment_id', 'feedback_schedule']);
         Queue::assertNothingPushed();
+    }
+
+    public function test_parallel_schedule_replay_forwarding_and_metrics(): void
+    {
+        config(['services.speaking_assessment.experiments' => true]);
+        $this->submit(['feedback_schedule' => 'parallel3'])->assertUnprocessable()->assertJsonValidationErrors('feedback_schedule');
+        $fields = ['feedback_schedule' => 'parallel2'];
+        $id = $this->submit($fields)->assertAccepted()->json('data.id');
+        $this->submit($fields)->assertAccepted()->assertHeader('X-Idempotent-Replay', 'true');
+        $this->submit(['feedback_schedule' => 'serial'])->assertConflict();
+        Queue::assertPushed(ScoreSpeakingAssessment::class, 1);
+        $assessment = SpeakingAssessment::where('uuid', $id)->firstOrFail();
+        Http::fake(['*/pronunciation' => Http::response([
+            'score' => 82,
+            'transcribe' => 'Good morning',
+            'execution' => [
+                'feedback_schedule' => 'parallel2',
+                'timing' => ['ipa_ms' => 1.5, 'service_ms' => 8.25],
+                'ipa' => ['lookup_count' => 3, 'max_concurrency' => 2],
+            ],
+        ])]);
+        (new ScoreSpeakingAssessment($assessment->id))->handle(app(PronunciationScorer::class));
+        Http::assertSent(fn ($request) => str_contains($request->body(), 'name="feedback_schedule"')
+            && str_contains($request->body(), 'parallel2'));
+        $this->getJson('/api/admin/speaking-assessments/'.$id)->assertOk()
+            ->assertJsonPath('data.execution.feedback_schedule', 'parallel2')
+            ->assertJsonPath('data.execution.ipa.lookup_count', 3)
+            ->assertJsonPath('data.execution.ipa.max_concurrency', 2)
+            ->assertJsonPath('data.execution.timing.ipa_ms', 1.5)
+            ->assertJsonPath('data.execution.timing.service_ms', 8.25)
+            ->assertJsonPath('data.result.text_score.score', 82);
     }
 
     public function test_job_keeps_unknown_service_times_null_for_an_older_scorer(): void

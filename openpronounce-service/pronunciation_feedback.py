@@ -1,8 +1,10 @@
 import re
 import subprocess
 from copy import deepcopy
+from threading import Event
 from typing import Callable
 
+from ipa_scheduler import lookup_words
 from pipeline_metrics import PipelineMetrics
 
 
@@ -109,12 +111,26 @@ def _derive_word_errors(result: dict, differences: dict, expected_text: str | No
     return errors
 
 
+def _error_word(error: dict) -> str:
+    return str(error.get("word") or "").strip()
+
+
+def lookup_expected_ipas(
+    errors: list[dict], lang: str, schedule: str, ipa_lookup: IpaLookup = word_to_ipa,
+    metrics: PipelineMetrics | None = None, cancelled: Event | None = None,
+) -> list[str | None]:
+    words = [_error_word(error) for error in errors]
+    metrics = metrics or PipelineMetrics(feedback_schedule=schedule)
+    return lookup_words(words, lang, schedule, ipa_lookup, metrics, cancelled)
+
+
 def enrich_pronunciation_result(
     result: dict,
     lang: str,
     ipa_lookup: IpaLookup = word_to_ipa,
     expected_text: str | None = None,
     metrics: PipelineMetrics | None = None,
+    cancelled: Event | None = None,
 ) -> dict:
     """Add learner-friendly IPA, word guidance and study suggestions."""
     metrics = metrics or PipelineMetrics()
@@ -122,11 +138,11 @@ def enrich_pronunciation_result(
         enriched = deepcopy(result)
         errors = collect_errors(enriched, expected_text)
     with metrics.span("ipa"):
-        words = [str(error.get("word") or "").strip() for error in errors]
-        pronunciations = [ipa_lookup(word, lang) if word else None for word in words]
-        metrics.lookup_count = sum(bool(word) for word in words)
+        pronunciations = lookup_expected_ipas(
+            errors, lang, metrics.feedback_schedule, ipa_lookup, metrics, cancelled
+        )
     with metrics.span("feedback"):
-        return assemble_feedback(enriched, errors, words, pronunciations)
+        return assemble_feedback(enriched, errors, pronunciations)
 
 
 def collect_errors(enriched: dict, expected_text: str | None) -> list[dict]:
@@ -140,13 +156,15 @@ def collect_errors(enriched: dict, expected_text: str | None) -> list[dict]:
     if not raw_errors:
         raw_errors = _derive_word_errors(enriched, differences, expected_text)
 
-    enriched["differences"] = differences
     return [dict(error) for error in raw_errors if isinstance(error, dict)]
 
 
-def assemble_feedback(enriched, errors, words, pronunciations):
-    differences = enriched["differences"]
-    for error, word, expected_ipa in zip(errors, words, pronunciations):
+def assemble_feedback(enriched, errors, pronunciations):
+    differences = enriched.get("differences")
+    if not isinstance(differences, dict):
+        differences = {}
+    for error, expected_ipa in zip(errors, pronunciations):
+        word = _error_word(error)
         expected_ipa = expected_ipa or format_ipa(error.get("expected"))
         heard_ipa = format_ipa(error.get("actual"))
 

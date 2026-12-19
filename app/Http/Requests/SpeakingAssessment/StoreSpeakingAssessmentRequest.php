@@ -20,10 +20,11 @@ class StoreSpeakingAssessmentRequest extends FormRequest
             && app()->environment(['local', 'testing']);
 
         $profiles = $experimentsEnabled ? ['legacy', 'server_pcm_v1', 'local_aac_v1'] : ['legacy'];
+        $schedules = $experimentsEnabled ? ['serial', 'parallel2'] : ['serial'];
 
         return [
             'execution_profile' => ['sometimes', 'required', Rule::in($profiles)],
-            'feedback_schedule' => ['sometimes', 'required', Rule::in(['serial'])],
+            'feedback_schedule' => ['sometimes', 'required', Rule::in($schedules)],
             'experiment_id' => [Rule::prohibitedIf(! $experimentsEnabled), 'sometimes', 'required', 'alpha_dash:ascii', 'max:64'],
             'sentence_id' => [
                 'nullable',
