@@ -22,6 +22,10 @@ class SpeakingAssessment extends Model
         'pronunciation_sentence_id',
         'idempotency_key',
         'request_hash',
+        'execution_profile',
+        'feedback_schedule',
+        'experiment_id',
+        'execution_metrics',
         'reference_text',
         'dialect',
         'status',
@@ -38,6 +42,7 @@ class SpeakingAssessment extends Model
     {
         return [
             'result' => 'array',
+            'execution_metrics' => 'array',
             'processed_at' => 'datetime',
             'audio_expires_at' => 'datetime',
             'audio_deleted_at' => 'datetime',

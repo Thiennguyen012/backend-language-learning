@@ -14,7 +14,14 @@ class StoreSpeakingAssessmentRequest extends FormRequest
 
     public function rules(): array
     {
+        $experimentsEnabled = config('services.speaking_assessment.experiments')
+            && config('services.speaking_assessment.provider') === 'openpronounce'
+            && app()->environment(['local', 'testing']);
+
         return [
+            'execution_profile' => ['sometimes', 'required', Rule::in(['legacy'])],
+            'feedback_schedule' => ['sometimes', 'required', Rule::in(['serial'])],
+            'experiment_id' => [Rule::prohibitedIf(! $experimentsEnabled), 'sometimes', 'required', 'alpha_dash:ascii', 'max:64'],
             'sentence_id' => [
                 'nullable',
                 'integer',

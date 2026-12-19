@@ -83,6 +83,7 @@ class AuthorizationTest extends TestCase
             $table->timestamps();
             $table->unique(['user_id', 'idempotency_key']);
         });
+        (require database_path('migrations/2026_12_19_000002_add_execution_profile_to_speaking_assessments.php'))->up();
 
         Storage::fake('local');
     }

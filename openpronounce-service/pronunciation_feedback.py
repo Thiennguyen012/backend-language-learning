@@ -3,6 +3,8 @@ import subprocess
 from copy import deepcopy
 from typing import Callable
 
+from pipeline_metrics import PipelineMetrics
+
 
 IpaLookup = Callable[[str, str], str | None]
 
@@ -112,9 +114,22 @@ def enrich_pronunciation_result(
     lang: str,
     ipa_lookup: IpaLookup = word_to_ipa,
     expected_text: str | None = None,
+    metrics: PipelineMetrics | None = None,
 ) -> dict:
     """Add learner-friendly IPA, word guidance and study suggestions."""
-    enriched = deepcopy(result)
+    metrics = metrics or PipelineMetrics()
+    with metrics.span("collect_errors"):
+        enriched = deepcopy(result)
+        errors = collect_errors(enriched, expected_text)
+    with metrics.span("ipa"):
+        words = [str(error.get("word") or "").strip() for error in errors]
+        pronunciations = [ipa_lookup(word, lang) if word else None for word in words]
+        metrics.lookup_count = sum(bool(word) for word in words)
+    with metrics.span("feedback"):
+        return assemble_feedback(enriched, errors, words, pronunciations)
+
+
+def collect_errors(enriched: dict, expected_text: str | None) -> list[dict]:
     differences = enriched.get("differences")
     if not isinstance(differences, dict):
         differences = {}
@@ -125,14 +140,13 @@ def enrich_pronunciation_result(
     if not raw_errors:
         raw_errors = _derive_word_errors(enriched, differences, expected_text)
 
-    errors = []
-    for raw_error in raw_errors:
-        if not isinstance(raw_error, dict):
-            continue
+    enriched["differences"] = differences
+    return [dict(error) for error in raw_errors if isinstance(error, dict)]
 
-        error = dict(raw_error)
-        word = str(error.get("word") or "").strip()
-        expected_ipa = ipa_lookup(word, lang) if word else None
+
+def assemble_feedback(enriched, errors, words, pronunciations):
+    differences = enriched["differences"]
+    for error, word, expected_ipa in zip(errors, words, pronunciations):
         expected_ipa = expected_ipa or format_ipa(error.get("expected"))
         heard_ipa = format_ipa(error.get("actual"))
 
@@ -153,7 +167,6 @@ def enrich_pronunciation_result(
         error["sound_tips"] = [
             tip for symbol, tip in SOUND_TIPS if expected_ipa and symbol in expected_ipa
         ][:3]
-        errors.append(error)
 
     differences["errors"] = errors
     enriched["differences"] = differences

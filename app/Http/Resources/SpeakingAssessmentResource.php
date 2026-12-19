@@ -21,6 +21,7 @@ class SpeakingAssessmentResource extends JsonResource
             'dialect' => $this->dialect,
             'transcript' => $this->transcript,
             'result' => $this->result,
+            'execution' => $this->execution_metrics,
             'error_code' => $this->when($this->status === 'failed', $this->error_code),
             'audio_url' => route('speaking-assessments.audio', $this->uuid),
             'created_at' => $this->created_at?->toDateTimeString(),

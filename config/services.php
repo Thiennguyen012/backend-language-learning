@@ -26,6 +26,7 @@ return [
     ],
 
     'speaking_assessment' => [
+        'experiments' => env('SPEAKING_EXECUTION_EXPERIMENTS', false),
         'provider' => env('SPEAKING_ASSESSMENT_PROVIDER', 'speechace'),
         'storage_disk' => env('SPEAKING_AUDIO_DISK', 'local'),
     ],

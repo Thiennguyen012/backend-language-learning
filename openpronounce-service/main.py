@@ -9,7 +9,8 @@ from pathlib import Path
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from faster_whisper import WhisperModel
 from openpronounce import load_audio, compare_audio_with_text
-from pronunciation_feedback import enrich_pronunciation_result
+from pipeline_metrics import PipelineMetrics
+from execution_pipeline import score_pronunciation
 
 app = FastAPI(title="OpenPronounce service")
 _whisper_model = None
@@ -126,8 +127,13 @@ def pronunciation(
     file: UploadFile = File(...),
     expected_text: str = Form(...),
     lang: str = Form("en"),
+    execution_profile: str = Form("legacy"),
+    feedback_schedule: str = Form("serial"),
 ) -> dict:
     """Chấm một câu ngắn bằng cách so audio với expected_text."""
+    if execution_profile != "legacy" or feedback_schedule != "serial":
+        raise HTTPException(status_code=422, detail="Unsupported speaking execution mode.")
+    metrics = PipelineMetrics()
     if lang not in {"en", "fr", "es", "de", "it", "pt", "nl"}:
         raise HTTPException(status_code=422, detail="Unsupported OpenPronounce language.")
     if not expected_text.strip():
@@ -140,9 +146,9 @@ def pronunciation(
             audio_path = temporary.name
 
         # OpenPronounce cần đường dẫn file, nên UploadFile được chuyển thành file tạm.
-        audio = load_audio(audio_path)
-        result = compare_audio_with_text(audio, expected_text.strip(), lang=lang)
-        return enrich_pronunciation_result(result, lang, expected_text=expected_text.strip())
+        return score_pronunciation(
+            audio_path, expected_text.strip(), lang, metrics, load_audio, compare_audio_with_text
+        )
     except Exception as exception:
         raise HTTPException(status_code=500, detail="Pronunciation scoring failed.") from exception
     finally:
