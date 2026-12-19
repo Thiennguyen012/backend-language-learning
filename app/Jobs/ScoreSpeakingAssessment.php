@@ -41,6 +41,8 @@ class ScoreSpeakingAssessment implements ShouldQueue
 
     public function handle(PronunciationScorer $client): void
     {
+        $started = hrtime(true);
+        $enteredAt = microtime(true);
         $assessment = SpeakingAssessment::query()->find($this->assessmentId);
 
         if (! $assessment || in_array($assessment->status, [
@@ -50,11 +52,10 @@ class ScoreSpeakingAssessment implements ShouldQueue
             return;
         }
 
-        $started = hrtime(true);
         $attempt = $this->attempts();
         // A retried Laravel job does not carry the timestamp of its latest release.
-        $queueMs = $attempt === 1 && $this->queuedAt !== null
-            ? max(0, (microtime(true) - $this->queuedAt) * 1000)
+        $queueMs = $attempt === 1 && $this->queuedAt !== null && $enteredAt >= $this->queuedAt
+            ? ($enteredAt - $this->queuedAt) * 1000
             : null;
         $execution = [
             'profile' => $assessment->execution_profile,

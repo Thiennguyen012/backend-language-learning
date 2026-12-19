@@ -6,6 +6,7 @@ use App\Jobs\ScoreSpeakingAssessment;
 use App\Models\SpeakingAssessment\SpeakingAssessment;
 use App\Models\User;
 use App\Services\SpeakingAssessment\PronunciationScorer;
+use Illuminate\Contracts\Queue\Job;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -87,6 +88,72 @@ class SpeakingExecutionProfileTest extends TestCase
             ->assertJsonPath('data.execution.timing.decode_ms', null)
             ->assertJsonPath('data.execution.timing.service_ms', null);
         $this->assertGreaterThanOrEqual(0, $assessment->fresh()->execution_metrics['timing']['job_ms']);
+    }
+
+    public function test_queue_wait_ends_before_the_assessment_is_retrieved(): void
+    {
+        $id = $this->submit()->assertAccepted()->json('data.id');
+        $assessment = SpeakingAssessment::where('uuid', $id)->firstOrFail();
+        $job = new ScoreSpeakingAssessment($assessment->id);
+        $retrievedAt = null;
+        $retrievalMs = null;
+        SpeakingAssessment::retrieved(function () use (&$retrievedAt, &$retrievalMs) {
+            if ($retrievedAt !== null) {
+                return;
+            }
+            $retrievedAt = microtime(true);
+            $start = hrtime(true);
+            // Simulate slow hydration only inside this boundary test.
+            usleep(20_000);
+            $retrievalMs = (hrtime(true) - $start) / 1_000_000;
+        });
+        $client = $this->mock(PronunciationScorer::class);
+        $client->shouldReceive('score')->once()->andReturn(['text_score' => ['score' => 88]]);
+        $job->handle($client);
+        $timing = $assessment->fresh()->execution_metrics['timing'];
+        $this->assertNotNull($timing['queue_ms']);
+        $this->assertLessThanOrEqual(($retrievedAt - $job->queuedAt) * 1000, $timing['queue_ms']);
+        $this->assertGreaterThanOrEqual($retrievalMs, $timing['job_ms']);
+    }
+
+    public function test_backwards_queue_clock_is_unknown(): void
+    {
+        $id = $this->submit()->assertAccepted()->json('data.id');
+        $assessment = SpeakingAssessment::where('uuid', $id)->firstOrFail();
+        $job = new ScoreSpeakingAssessment($assessment->id);
+        $job->queuedAt = microtime(true) + 60;
+        $client = $this->mock(PronunciationScorer::class);
+        $client->shouldReceive('score')->once()->andReturn(['text_score' => ['score' => 88]]);
+        $job->handle($client);
+        $this->assertNull($assessment->fresh()->execution_metrics['timing']['queue_ms']);
+    }
+
+    public function test_failed_redelivery_retains_only_its_own_metrics(): void
+    {
+        $id = $this->submit()->assertAccepted()->json('data.id');
+        $assessment = SpeakingAssessment::where('uuid', $id)->firstOrFail();
+        $assessment->update(['execution_metrics' => ['attempt' => 1, 'timing' => ['scoring_ms' => 99]]]);
+        $job = new ScoreSpeakingAssessment($assessment->id);
+        $delivery = $this->mock(Job::class);
+        $delivery->shouldReceive('attempts')->once()->andReturn(2);
+        $job->setJob($delivery);
+        $failure = new \RuntimeException('Scoring unavailable.');
+        $client = $this->mock(PronunciationScorer::class);
+        $client->shouldReceive('score')->once()->andThrow($failure);
+        try {
+            $job->handle($client);
+            $this->fail('Expected scorer failure');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame($failure, $exception);
+            $job->failed($exception);
+        }
+        $assessment->refresh();
+        $this->assertSame('failed', $assessment->status);
+        $metrics = $assessment->execution_metrics;
+        $this->assertSame(2, $metrics['attempt']);
+        $this->assertNull($metrics['timing']['queue_ms']);
+        $this->assertNull($metrics['timing']['scoring_ms']);
+        $this->assertGreaterThanOrEqual(0, $metrics['timing']['job_ms']);
     }
 
     public function test_experiment_identity_is_bound_to_the_submission(): void
