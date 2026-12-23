@@ -25,7 +25,6 @@ class OpenPronounceClientTest extends TestCase
         Http::fake([
             'http://127.0.0.1:8001/pronunciation' => Http::response([
                 'score' => 87.5,
-                'execution' => ['timing' => ['scoring_ms' => 12.25]],
                 'transcribe' => 'Hello there',
                 'differences' => [
                     'errors' => [[
@@ -53,8 +52,6 @@ class OpenPronounceClientTest extends TestCase
         $this->assertInstanceOf(OpenPronounceClient::class, app(PronunciationScorer::class));
         $this->assertSame('success', $result['status']);
         $this->assertSame('Hello there', $result['text_score']['text']);
-        $this->assertSame(12.25, $result['execution']['timing']['scoring_ms']);
-        $this->assertArrayNotHasKey('execution', $result['text_score']['raw']);
         $this->assertSame(87.5, $result['text_score']['score']);
         $this->assertSame('/həˈloʊ/', $result['text_score']['differences']['errors'][0]['expected_ipa']);
         $this->assertNotEmpty($result['text_score']['differences']['errors'][0]['sound_tips']);
@@ -66,10 +63,6 @@ class OpenPronounceClientTest extends TestCase
         Http::assertSent(fn ($request) => $request->url() === 'http://127.0.0.1:8001/pronunciation'
             && str_contains($request->body(), 'name="expected_text"')
             && str_contains($request->body(), 'Hello there')
-            && str_contains($request->body(), 'name="execution_profile"')
-            && str_contains($request->body(), 'legacy')
-            && str_contains($request->body(), 'name="feedback_schedule"')
-            && str_contains($request->body(), 'serial')
             && str_contains($request->body(), 'name="lang"')
             && str_contains($request->body(), 'en'));
     }

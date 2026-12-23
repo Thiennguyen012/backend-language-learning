@@ -60,7 +60,6 @@ class RateLimitIdempotencyTest extends TestCase
             $table->timestamps();
             $table->unique(['user_id', 'idempotency_key']);
         });
-        (require database_path('migrations/2026_12_19_000002_add_execution_profile_to_speaking_assessments.php'))->up();
 
         config([
             'services.speaking_assessment.provider' => 'openpronounce',
@@ -141,17 +140,6 @@ class RateLimitIdempotencyTest extends TestCase
         $this->assertSame($first, $second);
         $this->assertDatabaseCount('speaking_assessments', 1);
         Queue::assertPushed(ScoreSpeakingAssessment::class, 1);
-    }
-
-    public function test_fixture_provider_accepts_uploads_only_outside_production(): void
-    {
-        Sanctum::actingAs(User::factory()->create(['is_super_admin' => true]));
-        config(['services.speaking_assessment.provider' => 'fixture']);
-
-        $this->uploadAudio((string) Str::uuid(), 'fixture-audio')->assertAccepted();
-
-        $this->app->detectEnvironment(fn () => 'production');
-        $this->uploadAudio((string) Str::uuid(), 'fixture-audio')->assertServiceUnavailable();
     }
 
     public function test_reusing_idempotency_key_with_different_audio_returns_409(): void

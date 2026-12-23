@@ -26,7 +26,6 @@ use App\Repositories\UserTestAttempt\UserTestAttemptInterface;
 use App\Repositories\UserTestAttempt\UserTestAttemptRepository;
 use App\Services\CustomerOrderService\CustomerOrderService;
 use App\Services\Order\OrderService;
-use App\Services\SpeakingAssessment\FixturePronunciationScorer;
 use App\Services\SpeakingAssessment\OpenPronounceClient;
 use App\Services\SpeakingAssessment\OpenSpeakingLevelEvaluatorClient;
 use App\Services\SpeakingAssessment\PronunciationScorer;
@@ -55,11 +54,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserTestAnswerInterface::class, UserTestAnswerRepository::class);
 
         $this->app->bind(PronunciationScorer::class, function ($app) {
-            return match (config('services.speaking_assessment.provider')) {
-                'openpronounce' => $app->make(OpenPronounceClient::class),
-                'fixture' => $app->make(FixturePronunciationScorer::class),
-                default => $app->make(SpeechaceClient::class),
-            };
+            return config('services.speaking_assessment.provider') === 'openpronounce'
+                ? $app->make(OpenPronounceClient::class)
+                : $app->make(SpeechaceClient::class);
         });
 
         $this->app->bind(SpeakingLevelEvaluator::class, OpenSpeakingLevelEvaluatorClient::class);

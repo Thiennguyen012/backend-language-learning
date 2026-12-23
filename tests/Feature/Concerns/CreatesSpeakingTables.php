@@ -46,7 +46,6 @@ trait CreatesSpeakingTables
             $table->timestamps();
             $table->unique(['user_id', 'idempotency_key']);
         });
-        (require database_path('migrations/2026_12_19_000002_add_execution_profile_to_speaking_assessments.php'))->up();
         Schema::create('speaking_level_assessments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();

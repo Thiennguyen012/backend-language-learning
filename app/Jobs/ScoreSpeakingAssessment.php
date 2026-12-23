@@ -31,18 +31,13 @@ class ScoreSpeakingAssessment implements ShouldQueue
      */
     public array $backoff = [10, 30];
 
-    public ?float $queuedAt = null;
-
     public function __construct(public int $assessmentId)
     {
-        $this->queuedAt = microtime(true);
         $this->onQueue('speech-assessments');
     }
 
     public function handle(PronunciationScorer $client): void
     {
-        $started = hrtime(true);
-        $enteredAt = microtime(true);
         $assessment = SpeakingAssessment::query()->find($this->assessmentId);
 
         if (! $assessment || in_array($assessment->status, [
@@ -52,56 +47,18 @@ class ScoreSpeakingAssessment implements ShouldQueue
             return;
         }
 
-        $attempt = $this->attempts();
-        // A retried Laravel job does not carry the timestamp of its latest release.
-        $queueMs = $attempt === 1 && $this->queuedAt !== null && $enteredAt >= $this->queuedAt
-            ? ($enteredAt - $this->queuedAt) * 1000
-            : null;
-        $execution = [
-            'profile' => $assessment->execution_profile,
-            'feedback_schedule' => $assessment->feedback_schedule,
-            'pipeline_version' => null,
-            'attempt' => $attempt,
-            'timing' => [
-                'queue_ms' => $queueMs, 'decode_ms' => null, 'scoring_ms' => null,
-                'collect_errors_ms' => null, 'ipa_ms' => null, 'feedback_ms' => null,
-                'service_ms' => null, 'job_ms' => null,
-            ],
-            'ipa' => ['lookup_count' => null, 'max_concurrency' => null],
-        ];
-
         // Android sẽ thấy trạng thái processing trong lần polling tiếp theo.
         $assessment->update([
             'status' => SpeakingAssessment::STATUS_PROCESSING,
             'error_code' => null,
-            'execution_metrics' => $execution,
         ]);
 
         // PronunciationScorer được container Laravel bind tới OpenPronounce hoặc SpeechAce.
-        try {
-            $payload = $client->score($assessment);
-        } catch (Throwable $exception) {
-            $execution['timing']['job_ms'] = (hrtime(true) - $started) / 1_000_000;
-            $assessment->update(['execution_metrics' => $execution]);
-            throw $exception;
-        }
-
-        $service = $payload['execution'] ?? [];
-        $execution['pipeline_version'] = $service['pipeline_version'] ?? null;
-        $execution['spans'] = $service['spans'] ?? null;
-        foreach (['decode_ms', 'scoring_ms', 'collect_errors_ms', 'ipa_ms', 'feedback_ms', 'service_ms'] as $key) {
-            $execution['timing'][$key] = $service['timing'][$key] ?? null;
-        }
-        $execution['ipa'] = [
-            'lookup_count' => $service['ipa']['lookup_count'] ?? null,
-            'max_concurrency' => $service['ipa']['max_concurrency'] ?? null,
-        ];
-        $execution['timing']['job_ms'] = (hrtime(true) - $started) / 1_000_000;
+        $payload = $client->score($assessment);
         $textScore = $payload['text_score'];
 
         $assessment->update([
             'status' => SpeakingAssessment::STATUS_COMPLETED,
-            'execution_metrics' => $execution,
             'transcript' => $textScore['text'] ?? null,
             'result' => [
                 'text_score' => $textScore,

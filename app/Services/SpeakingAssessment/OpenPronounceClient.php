@@ -30,8 +30,6 @@ class OpenPronounceClient implements PronunciationScorer
                 ->post($baseUrl.'/pronunciation', [
                     'expected_text' => $assessment->reference_text,
                     'lang' => $lang,
-                    'execution_profile' => $assessment->execution_profile ?? 'legacy',
-                    'feedback_schedule' => $assessment->feedback_schedule ?? 'serial',
                 ]);
         } catch (ConnectionException) {
             throw new RuntimeException('OpenPronounce connection failed.');
@@ -48,11 +46,7 @@ class OpenPronounceClient implements PronunciationScorer
         }
 
         // Chuẩn hóa response để Resource và Android không phụ thuộc trực tiếp format OpenPronounce.
-        $execution = $payload['execution'] ?? null;
-        unset($payload['execution']);
-
         return [
-            'execution' => is_array($execution) ? $execution : null,
             'status' => 'success',
             'provider' => 'openpronounce',
             'version' => 'self-hosted',

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\SpeakingAssessment;
 
-use App\Services\SpeakingAssessment\ExperimentalAudio;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,17 +14,7 @@ class StoreSpeakingAssessmentRequest extends FormRequest
 
     public function rules(): array
     {
-        $experimentsEnabled = config('services.speaking_assessment.experiments')
-            && config('services.speaking_assessment.provider') === 'openpronounce'
-            && app()->environment(['local', 'testing']);
-
-        $profiles = $experimentsEnabled ? ['legacy', 'server_pcm_v1', 'local_aac_v1'] : ['legacy'];
-        $schedules = $experimentsEnabled ? ['serial', 'parallel2'] : ['serial'];
-
         return [
-            'execution_profile' => ['sometimes', 'required', Rule::in($profiles)],
-            'feedback_schedule' => ['sometimes', 'required', Rule::in($schedules)],
-            'experiment_id' => [Rule::prohibitedIf(! $experimentsEnabled), 'sometimes', 'required', 'alpha_dash:ascii', 'max:64'],
             'sentence_id' => [
                 'nullable',
                 'integer',
@@ -43,16 +32,7 @@ class StoreSpeakingAssessmentRequest extends FormRequest
             // audio/mp4 or application/octet-stream, so Laravel's content-based
             // `mimes` rule rejects valid .m4a uploads. Validate the uploaded file,
             // its allowed client extension, and size instead.
-            'audio' => [
-                'bail', 'required', 'file', 'extensions:wav,mp3,m4a,webm,ogg,aiff', 'max:10240',
-                function ($attribute, $file, $fail) use ($profiles) {
-                    $profile = $this->input('execution_profile', 'legacy');
-                    if ($profile !== 'legacy' && in_array($profile, $profiles, true)
-                        && ! app(ExperimentalAudio::class)->matches($file, $profile)) {
-                        $fail('Định dạng âm thanh không khớp với chế độ đã chọn.');
-                    }
-                },
-            ],
+            'audio' => ['required', 'file', 'extensions:wav,mp3,m4a,webm,ogg,aiff', 'max:10240'],
         ];
     }
 }

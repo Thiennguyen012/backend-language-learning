@@ -7,7 +7,6 @@ services:
     volumes:
       - openpronounce-models:/models
     environment:
-      SPEAKING_EXECUTION_EXPERIMENTS: "${SPEAKING_EXECUTION_EXPERIMENTS:-false}"
       SPEAKING_LEVEL_ASR_MODEL: ${SPEAKING_LEVEL_ASR_MODEL:-small.en}
       WHISPER_DEVICE: cpu
       WHISPER_COMPUTE_TYPE: int8

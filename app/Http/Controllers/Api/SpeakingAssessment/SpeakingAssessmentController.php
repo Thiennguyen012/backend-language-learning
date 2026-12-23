@@ -26,12 +26,9 @@ class SpeakingAssessmentController extends Controller
     public function store(StoreSpeakingAssessmentRequest $request): JsonResponse
     {
         $provider = config('services.speaking_assessment.provider');
-        $configured = match ($provider) {
-            'openpronounce' => (bool) config('services.openpronounce.url'),
-            // Bộ chấm mô phỏng chỉ hợp lệ trên môi trường đo cục bộ.
-            'fixture' => app()->environment(['local', 'testing']),
-            default => (bool) config('services.speechace.api_key'),
-        };
+        $configured = $provider === 'openpronounce'
+            ? (bool) config('services.openpronounce.url')
+            : (bool) config('services.speechace.api_key');
 
         if (! $configured) {
             return response()->json([
@@ -51,20 +48,12 @@ class SpeakingAssessmentController extends Controller
         $audio = $request->file('audio');
         $idempotencyKey = $request->validated('idempotency_key');
         $audioHash = hash_file('sha256', $audio->getRealPath());
-        $profile = $request->validated('execution_profile', 'legacy');
-        $schedule = $request->validated('feedback_schedule', 'serial');
-        $experiment = $request->validated('experiment_id');
-        $identity = [
+        $requestHash = hash('sha256', implode('|', [
             $sentence?->id ?? 'custom',
             $referenceText,
             $dialect,
             $audioHash,
-        ];
-        // Preserve replay of requests hashed before the execution fields existed.
-        if ($profile !== 'legacy' || $schedule !== 'serial' || $experiment !== null) {
-            array_push($identity, $profile, $schedule, $experiment ?? '');
-        }
-        $requestHash = hash('sha256', implode('|', $identity));
+        ]));
 
         // Cùng idempotency_key và cùng nội dung sẽ trả lại bản ghi cũ, không tạo job trùng.
         $existing = SpeakingAssessment::query()
@@ -81,16 +70,13 @@ class SpeakingAssessmentController extends Controller
         $path = $this->audioStorage->store($audio, 'speaking-assessments/'.$request->user()->id, $uuid);
 
         try {
-            $assessment = DB::transaction(function () use ($request, $uuid, $path, $idempotencyKey, $requestHash, $sentence, $referenceText, $dialect, $profile, $schedule, $experiment) {
+            $assessment = DB::transaction(function () use ($request, $uuid, $path, $idempotencyKey, $requestHash, $sentence, $referenceText, $dialect) {
                 return SpeakingAssessment::query()->create([
                     'uuid' => $uuid,
                     'user_id' => $request->user()->id,
                     'pronunciation_sentence_id' => $sentence?->id,
                     'idempotency_key' => $idempotencyKey,
                     'request_hash' => $requestHash,
-                    'execution_profile' => $profile,
-                    'feedback_schedule' => $schedule,
-                    'experiment_id' => $experiment,
                     'reference_text' => $referenceText,
                     'dialect' => $dialect,
                     'status' => SpeakingAssessment::STATUS_QUEUED,

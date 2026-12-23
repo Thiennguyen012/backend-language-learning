@@ -26,7 +26,6 @@ return [
     ],
 
     'speaking_assessment' => [
-        'experiments' => env('SPEAKING_EXECUTION_EXPERIMENTS', false),
         'provider' => env('SPEAKING_ASSESSMENT_PROVIDER', 'speechace'),
         'storage_disk' => env('SPEAKING_AUDIO_DISK', 'local'),
     ],
@@ -40,11 +39,6 @@ return [
     'openpronounce' => [
         'url' => env('OPENPRONOUNCE_URL'),
         'timeout' => env('OPENPRONOUNCE_TIMEOUT', 600),
-    ],
-
-    // Bộ chấm mô phỏng cho phép đo cục bộ; chỉ chạy khi APP_ENV là local hoặc testing.
-    'speaking_fixture' => [
-        'delay_seconds' => env('SPEAKING_FIXTURE_DELAY_SECONDS', 90),
     ],
 
     'resend' => [
